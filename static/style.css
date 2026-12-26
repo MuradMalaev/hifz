@@ -986,3 +986,68 @@ details.pathbox[open] > *:not(summary) { margin-top: 10px; }
 .about-txt { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--paper); }
 .about-txt > b { font: 600 18px/1.2 var(--f-display); }
 .about-txt p { line-height: 1.65; }
+
+/* Хифз 13 */
+.steps {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.stickhead{display:none}
+.btn,.step,.tool,.segb,.gbtn,.icon,.link,.pbtn,.tab,button {transition:background .16s,color .16s,box-shadow .16s,transform .15s}
+button:active:not(:disabled){transform:scale(.97)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.btn,.gbtn,.tool{border-radius:15px}
+.btn.primary{box-shadow:0 3px 9px #193a2920}
+.btn:disabled{opacity:.38}
+.brow,.day .card{scroll-margin-top:85px}
+.btools,.linktabs,.moregrid,.copies{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btools .tool,.linktabs .tool{flex:1;min-height:40px;justify-content:center}
+.btools .morebtn{flex:0 0 42px;font-size:20px}
+.moregrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;background:var(--leaf);border-radius:16px}
+.moregrid button{min-height:40px;white-space:normal;justify-content:center}
+.aymenu{position:relative;order:5}
+.aymenu summary{list-style:none;padding:6px;cursor:pointer;font-size:19px}
+.aymenu>div{position:absolute;bottom:100%;right:0;z-index:5;display:grid;gap:5px;width:165px;background:var(--leaf);box-shadow:var(--shadow);border:1px solid var(--line);border-radius:16px;padding:8px}
+.aymenu .icon.sm,.aymenu .tool{width:100%;gap:8px;font-size:14px}
+.ay-tools{flex-wrap:wrap}
+.ayah,.text,.bbody,.brow.open{overflow:visible;max-height:none}
+.daily{padding-top:12px;border-top:1px solid var(--line);margin-top:14px}
+.daily>b{display:block;margin-bottom:6px}
+.dayrow{display:flex;width:100%;align-items:center;justify-content:space-between;padding:8px 0;gap:8px;font-size:14px;text-align:left;color:var(--ink)}
+.dayrow small{color:var(--ink-soft);font-size:13px;text-align:right}
+.dayrow:hover span{color:var(--green)}
+.gbtn small{display:block;margin-top:3px;font-weight:400;color:var(--ink-soft)}
+.grades{width:100%}.grades .gbtn{white-space:normal;min-width:0}
+.activity{display:flex;gap:3px;margin:12px 0}.activity i{flex:1;height:16px;background:var(--line);border-radius:4px}.activity i.active{background:var(--green)}
+.category summary,.pr-card summary,details summary{cursor:pointer}
+.category>summary{font:600 22px var(--f-display);color:var(--ink)}
+.category[open]>summary{margin-bottom:18px}
+details.category{display:block}
+.copies{margin:16px 0}.copies .btn{flex:1;min-width:140px}
+.in-focus .top{display:none}.in-focus{--nav-h:0px}
+.focusbox{max-width:670px;min-height:76vh;margin:0 auto;display:flex;flex-direction:column;gap:24px;padding-top:24px}
+.focusbox .linktabs{justify-content:center}
+.focusbox .ayah{background:none;text-align:center;align-content:center;flex:1}
+.focusbox .a{text-align:center;font-size:1.25em}
+.focusbox .t{text-align:center}
+.toast{width:max-content}.toast button{color:inherit;text-decoration:underline;padding:6px}
+#store-warning{background:#ffefb5;color:#422;padding:14px}
+.player-options{background:var(--leaf);border-radius:16px;padding:14px;color:var(--ink);max-height:42vh;overflow:auto}
+.tr-head .seg{flex-wrap:wrap;width:100%}.tr-head .segb{font-size:13px;white-space:normal;padding:8px}
+.linktabs .tool[aria-pressed=true]{background:var(--green);color:white}
+@media(max-width:420px){.pl-btns .pbtn{width:34px}.pinfo b{font-size:22px}.pinfo span{font-size:13px}.linktabs{gap:4px}.linktabs .tool{padding:7px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
+
+.dayrow,.toast button{background:transparent;border:0}
+.daily{margin-top:0}.daily .dayrow{min-height:36px}
+.daily .dayrow span{font-weight:600}
+.pcard .ring{width:80px;height:80px}
+.focusbox .a{font-size:calc(var(--ar-size) * 1.22)}
+.toast{pointer-events:none}.toast button{pointer-events:auto;font-weight:700}
+body.locked .toast{top:8px;bottom:auto}
+.moregrid .link{border-radius:14px;background:var(--paper);grid-column:1/-1}
+.linktabs .tool{white-space:normal}
+.aymenu[open]{z-index:6}
+.day-complete summary{display:flex;align-items:center;justify-content:space-between;list-style:none;color:var(--green);font-size:14px;font-weight:600;min-height:32px}
+.day-complete summary::-webkit-details-marker{display:none}
+.day-complete summary::after{content:"⌄";font-size:18px}
+.day-complete[open] summary::after{transform:rotate(180deg)}
+.day-complete .link{margin-top:8px}
+

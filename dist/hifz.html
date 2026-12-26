@@ -1002,6 +1002,71 @@ details.pathbox[open] > *:not(summary) { margin-top: 10px; }
 .about-txt > b { font: 600 18px/1.2 var(--f-display); }
 .about-txt p { line-height: 1.65; }
 
+/* Хифз 13 */
+.steps {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.stickhead{display:none}
+.btn,.step,.tool,.segb,.gbtn,.icon,.link,.pbtn,.tab,button {transition:background .16s,color .16s,box-shadow .16s,transform .15s}
+button:active:not(:disabled){transform:scale(.97)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.btn,.gbtn,.tool{border-radius:15px}
+.btn.primary{box-shadow:0 3px 9px #193a2920}
+.btn:disabled{opacity:.38}
+.brow,.day .card{scroll-margin-top:85px}
+.btools,.linktabs,.moregrid,.copies{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btools .tool,.linktabs .tool{flex:1;min-height:40px;justify-content:center}
+.btools .morebtn{flex:0 0 42px;font-size:20px}
+.moregrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;background:var(--leaf);border-radius:16px}
+.moregrid button{min-height:40px;white-space:normal;justify-content:center}
+.aymenu{position:relative;order:5}
+.aymenu summary{list-style:none;padding:6px;cursor:pointer;font-size:19px}
+.aymenu>div{position:absolute;bottom:100%;right:0;z-index:5;display:grid;gap:5px;width:165px;background:var(--leaf);box-shadow:var(--shadow);border:1px solid var(--line);border-radius:16px;padding:8px}
+.aymenu .icon.sm,.aymenu .tool{width:100%;gap:8px;font-size:14px}
+.ay-tools{flex-wrap:wrap}
+.ayah,.text,.bbody,.brow.open{overflow:visible;max-height:none}
+.daily{padding-top:12px;border-top:1px solid var(--line);margin-top:14px}
+.daily>b{display:block;margin-bottom:6px}
+.dayrow{display:flex;width:100%;align-items:center;justify-content:space-between;padding:8px 0;gap:8px;font-size:14px;text-align:left;color:var(--ink)}
+.dayrow small{color:var(--ink-soft);font-size:13px;text-align:right}
+.dayrow:hover span{color:var(--green)}
+.gbtn small{display:block;margin-top:3px;font-weight:400;color:var(--ink-soft)}
+.grades{width:100%}.grades .gbtn{white-space:normal;min-width:0}
+.activity{display:flex;gap:3px;margin:12px 0}.activity i{flex:1;height:16px;background:var(--line);border-radius:4px}.activity i.active{background:var(--green)}
+.category summary,.pr-card summary,details summary{cursor:pointer}
+.category>summary{font:600 22px var(--f-display);color:var(--ink)}
+.category[open]>summary{margin-bottom:18px}
+details.category{display:block}
+.copies{margin:16px 0}.copies .btn{flex:1;min-width:140px}
+.in-focus .top{display:none}.in-focus{--nav-h:0px}
+.focusbox{max-width:670px;min-height:76vh;margin:0 auto;display:flex;flex-direction:column;gap:24px;padding-top:24px}
+.focusbox .linktabs{justify-content:center}
+.focusbox .ayah{background:none;text-align:center;align-content:center;flex:1}
+.focusbox .a{text-align:center;font-size:1.25em}
+.focusbox .t{text-align:center}
+.toast{width:max-content}.toast button{color:inherit;text-decoration:underline;padding:6px}
+#store-warning{background:#ffefb5;color:#422;padding:14px}
+.player-options{background:var(--leaf);border-radius:16px;padding:14px;color:var(--ink);max-height:42vh;overflow:auto}
+.tr-head .seg{flex-wrap:wrap;width:100%}.tr-head .segb{font-size:13px;white-space:normal;padding:8px}
+.linktabs .tool[aria-pressed=true]{background:var(--green);color:white}
+@media(max-width:420px){.pl-btns .pbtn{width:34px}.pinfo b{font-size:22px}.pinfo span{font-size:13px}.linktabs{gap:4px}.linktabs .tool{padding:7px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
+
+.dayrow,.toast button{background:transparent;border:0}
+.daily{margin-top:0}.daily .dayrow{min-height:36px}
+.daily .dayrow span{font-weight:600}
+.pcard .ring{width:80px;height:80px}
+.focusbox .a{font-size:calc(var(--ar-size) * 1.22)}
+.toast{pointer-events:none}.toast button{pointer-events:auto;font-weight:700}
+body.locked .toast{top:8px;bottom:auto}
+.moregrid .link{border-radius:14px;background:var(--paper);grid-column:1/-1}
+.linktabs .tool{white-space:normal}
+.aymenu[open]{z-index:6}
+.day-complete summary{display:flex;align-items:center;justify-content:space-between;list-style:none;color:var(--green);font-size:14px;font-weight:600;min-height:32px}
+.day-complete summary::-webkit-details-marker{display:none}
+.day-complete summary::after{content:"⌄";font-size:18px}
+.day-complete[open] summary::after{transform:rotate(180deg)}
+.day-complete .link{margin-top:8px}
+
+
 </style>
 </head>
 <body>
@@ -1603,6 +1668,7 @@ window.HIFZ_ABOUT_MORE = {
 
 </script>
 <script>
+
 /* Хифз — трекер заучивания и повторения Корана.
  * Хранение: через server.py — файл data/progress.json; иначе — браузер (localStorage + IndexedDB).
  * Код без новейшего синтаксиса, чтобы работать и в не самых свежих браузерах.
@@ -1671,7 +1737,7 @@ window.HIFZ_ABOUT_MORE = {
   /* заученность — строка из 0/1 по аятам */
   function doneStr(n) { var s = S(n), c = count(n); if (s.done.length !== c) s.done = (s.done + new Array(c + 1).join("0")).slice(0, c); return s.done; }
   function isDone(n, a) { var s = state.suras[n]; return !!(s && s.done && s.done.charAt(a - 1) === "1"); }
-  function setDone(n, a, b, v) { var d = doneStr(n).split(""); for (var i = a; i <= b; i++) d[i - 1] = v ? "1" : "0"; S(n).done = d.join(""); if (v && !S(n).startD) S(n).startD = today(); }
+  function setDone(n, a, b, v) { if(state.setup&&!view.ob)dayStart();var d = doneStr(n).split(""); for (var i = a; i <= b; i++) d[i - 1] = v ? "1" : "0"; S(n).done = d.join(""); if (!v) removed(n,a,b); if (v && !S(n).startD) S(n).startD = today(); }
   function doneCount(n, a, b) { var c = 0; a = a || 1; b = b || count(n); for (var i = a; i <= b; i++) if (isDone(n, i)) c++; return c; }
   function hifz(n) { var s = state.suras[n]; return !!(s && s.done && s.done.length === count(n) && s.done.indexOf("0") === -1); }
   function full(n) { var s = state.suras[n]; return !!(s && s.tr && s.tf && hifz(n)); }
@@ -1740,11 +1806,11 @@ window.HIFZ_ABOUT_MORE = {
   function readLocal() { try { var r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
   var saveTimer = null;
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* хранилище недоступно */ }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { storageError(); }
     if (mode === "server") {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(function () {
-        fetch("api/state", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state) })
+        fetch("api/state", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state) }).then(function(r){if(!r.ok) throw Error();})
           .catch(function () { toast("Сервер недоступен — сохранено только в браузере"); });
       }, 300);
     }
@@ -1783,9 +1849,18 @@ window.HIFZ_ABOUT_MORE = {
     return st;
   }
   function boot() {
-    var local = migrate(readLocal());
+    var old = readLocal();
+    try {
+      if(localStorage.getItem(KEY) && (!old || ![1,2].includes(old.v))) throw Error();
+    } catch(e){if(!old){document.getElementById("main").textContent="Хранилище недоступно или данные повреждены. Запись остановлена для защиты прогресса.";return;}}
+    var local = migrate(old);
     var done = function (st) {
       state = st || blank();
+      if(st && st.setup && !st.release13){
+        try{if(!localStorage.getItem(KEY+".before13"))localStorage.setItem(KEY+".before13",JSON.stringify(st));}catch(e){storageError();}
+        st.release13=true;
+      }
+      cleanReviews();
       applyTheme();
       if (!state.setup) view.ob = newOb(); else { checkMiles(true); recordHist(); restoreView(); save(); }
       render();
@@ -1834,10 +1909,13 @@ window.HIFZ_ABOUT_MORE = {
     a = Math.max(1, Math.min(c, a | 0)); b = Math.max(a, Math.min(c, b | 0));
     s.range = [a, b]; s.blocks = null; blocksOf(n);
   }
-  function afterProgress(n, quiet) {
+  function afterProgress(n, quiet, changed) {
+    if(changed) blocksOf(n).forEach(function(b){
+      if(changed>=b.s && changed<=b.e && blockDone(n,b)) mergeReview(n,b.s,b.e);
+    });
     var r = range(n);
     if (doneCount(n, r[0], r[1]) === r[1] - r[0] + 1) {
-      addReview(n, r[0], r[1]);
+      state.completedDay=today();mergeReview(n, r[0], r[1]);
       if (hifz(n)) {
         if (state.current === n) { state.current = suggestNext(); if (state.current) range(state.current); }
         if (quiet) toast(full(n) ? "Сура «" + SURAS[n - 1].ru + "» заучена полностью" : "Текст суры отмечен выученным");
@@ -1875,17 +1953,17 @@ window.HIFZ_ABOUT_MORE = {
     if (g === "easy") r.stage += 2;
     else if (g === "forgot") { r.stage = 0; addWeak(r.n, r.s, r.e, "forgot"); }
     else r.stage = Math.min(r.stage, iv.length - 1);
-    if (r.stage >= iv.length) { state.reviews = state.reviews.filter(function (x) { return x.id !== id; }); toast("Отрывок перешёл в манзиль"); }
-    else { r.next = addDays(today(), iv[r.stage]); toast(g === "forgot" ? "Повторим завтра. Отрывок добавлен в слабые места" : "Следующий повтор — " + nice(r.next)); }
-    state.log.push({ d: today(), id: id, g: g });
-    if (state.log.length > 500) state.log = state.log.slice(-500);
+    if (r.stage >= iv.length) { state.reviews = state.reviews.filter(function (x) { return x.id !== id; }); toast("Интервальные повторы завершены"); }
+    else { r.next = addDays(today(), iv[r.stage]); toast(g === "forgot" ? "Отрывок в слабых местах. Повтор — " + nice(r.next) + "" : "Следующий повтор — " + nice(r.next)); }
+    if(g!=="forgot") credit(r); state.log.push({ d: today(), id: id, g: g });
+    if (state.log.length > 5000) state.log = state.log.slice(-5000);
     markDay(); afterChange();
   }
   function dueReviews() { var t = today(); return state.reviews.filter(function (r) { return r.next <= t; }).sort(function (a, b) { return a.next < b.next ? -1 : 1; }); }
   function rLabel(r) { return SURAS[r.n - 1].ru + (r.s === 1 && r.e === count(r.n) ? "" : " · " + rng(r.s, r.e)); }
 
   /* ---------------- слабые места ---------------- */
-  var WEAK_SRC = { forgot: "забыто при повторе", ustaz: "замечание устаза", quiz: "самопроверка" };
+  var WEAK_SRC = { manual:"отмечено вручную", forgot: "забыто при повторе", ustaz: "замечание устаза", quiz: "самопроверка" };
   function addWeak(n, s, e, src, note) {
     var id = n + ":" + s + "-" + e, ex = state.weak.filter(function (w) { return w.id === id; })[0];
     if (ex) { ex.d = today(); ex.src = src; if (note) ex.note = note; return; }
@@ -2235,8 +2313,9 @@ window.HIFZ_ABOUT_MORE = {
     el.innerHTML = '<div class="pl-in"><div class="pl-info"><b>' + esc(SURAS[player.n - 1].ru) + " · аят " + a + "</b><span>" +
       (player.err ? '<span class="err">' + esc(player.err) + "</span>" :
         (player.loading && !player.paused ? "загрузка…" : "повтор " + player.rep + " из " + player.reps + (player.rounds > 1 ? " · круг " + player.round + " из " + player.rounds : ""))) +
-      '</span></div><div class="pl-btns"><button class="pbtn" data-act="pl-prev" aria-label="Предыдущий аят">' + ICON.prev + '</button><button class="pbtn main" data-act="pl-toggle" aria-label="' + (player.paused ? "Продолжить" : "Пауза") + '">' + (player.paused ? ICON.play : ICON.pause) +
+      '</span></div><div class="pl-btns"><button class="pbtn" data-act="audio-options" aria-label="Настройки аудио">' + ICON.gear + '</button><button class="pbtn" data-act="pl-prev" aria-label="Предыдущий аят">' + ICON.prev + '</button><button class="pbtn main" data-act="pl-toggle" aria-label="' + (player.paused ? "Продолжить" : "Пауза") + '">' + (player.paused ? ICON.play : ICON.pause) +
       '</button><button class="pbtn" data-act="pl-next" aria-label="Следующий аят">' + ICON.next + '</button><button class="pbtn" data-act="pl-stop" aria-label="Остановить">' + ICON.close + "</button></div></div>";
+    if(view.sound)el.innerHTML+='<div class="player-options">'+slider("speed","Скорость",.75,1.25,.05,state.set.speed)+slider("ayahRep","Повтор аята",1,10,1,state.set.ayahRep)+slider("pause","Пауза",1,5,1,state.set.pause)+'</div>';
   }
 
   /* ---------------- запись своего чтения ---------------- */
@@ -2363,7 +2442,10 @@ window.HIFZ_ABOUT_MORE = {
       for (var i = 0; i + 1 < bl.length; i++) if (blockDone(n, bl[i]) && blockDone(n, bl[i + 1])) bpairs.push({ t: "block", n: n, i: i });
     });
     var spairs = [];
-    learned.forEach(function (n) { if (n < 114 && learned.indexOf(n + 1) !== -1) spairs.push({ t: "sura", n: n }); });
+    learned.forEach(function (n) { if (n < 114 && isDone(n,count(n)) && isDone(n+1,1)) spairs.push({ t: "sura", n: n }); });
+    if(view.links==="ayah")bpairs=spairs=[];
+    if(view.links==="block")pairs=spairs=[];
+    if(view.links==="sura")pairs=bpairs=[];
     shuffle(pairs); shuffle(bpairs); shuffle(spairs);
     var qs = [], want = 8;
     var take = function (arr, k) { while (k-- > 0 && arr.length && qs.length < want) qs.push(arr.pop()); };
@@ -2466,10 +2548,10 @@ window.HIFZ_ABOUT_MORE = {
     function chip(key, label, on, icon, extra, hold) {
       return '<button class="step' + (on ? " on" : "") + '" data-act="pillar" data-k="' + key + '" data-n="' + n + '" aria-pressed="' + on + '"' + (hold ? ' data-hold="tafsir-all" title="Удерживайте — тафсир всей суры"' : "") + '><i>' + icon + (on ? '<em class="ok">' + ICON.check + "</em>" : "") + "</i><span>" + label + (extra ? "<small>" + extra + "</small>" : "") + "</span></button>";
     }
-    return '<div class="steps">' + chip("tr", "Перевод", s.tr, ICON.bookOpen) + chip("tf", "Тафсир", s.tf, ICON.scroll, "", true) + chip("hz", "Хифз", hifz(n), ICON.star8, hifz(n) ? "" : d + "/" + c) + "</div>";
+    return '<div class="steps">' + chip("tf", "Тафсир", s.tf && s.tr, ICON.scroll, tafLabel(n), false) + chip("hz", "Хифз", hifz(n), ICON.star8, hifz(n) ? "" : d + "/" + c) + "</div>";
   }
   function gradeBtns(id) {
-    return '<span class="grades">' + GRADES.map(function (g) { return '<button class="gbtn ' + g[0] + '" data-act="rev" data-id="' + id + '" data-g="' + g[0] + '">' + g[1] + "</button>"; }).join("") + "</span>";
+    return '<span class="grades">' + GRADES.map(function (g) { return '<button class="gbtn ' + g[0] + '" data-act="rev" data-id="' + id + '" data-g="' + g[0] + '">' + g[1] + "<small>" + gradeTime(id,g[0]) + "</small></button>"; }).join("") + "</span>";
   }
 
   /* ---------------- отрисовка ---------------- */
@@ -2479,20 +2561,30 @@ window.HIFZ_ABOUT_MORE = {
     var tabs = document.querySelectorAll(".tab");
     for (var i = 0; i < tabs.length; i++) tabs[i].setAttribute("aria-current", tabs[i].getAttribute("data-tab") === (view.sura ? "suras" : view.tab) ? "page" : "false");
     var html;
-    if (view.sura) html = renderSura(view.sura);
+    document.body.classList.toggle("in-focus",!!view.focus);
+    if(view.focus)html=focusHtml();
+    else if (view.sura) html = renderSura(view.sura);
     else if (view.tab === "suras") html = renderSuras();
     else if (view.tab === "manzil") html = renderManzil();
     else if (view.tab === "settings") html = renderSettings();
     else html = renderToday();
     document.getElementById("main").innerHTML = html;
+    if(view.tab==="settings"&&!view.sura&&!view.focus)categories();
     renderOverlay();
     highlight();
     updateSticky();
+    if(pendingUndo){
+      pendingUndo=false;undoAfter=JSON.stringify(state);
+      var msg=document.getElementById("toast");
+      if(msg.hidden||msg.querySelector("button")||msg.textContent==="Изменение отменено")toast("Сохранено");
+      msg.insertAdjacentHTML("beforeend",' <button data-act="undo">Отменить</button>');
+      clearTimeout(toastTimer);toastTimer=setTimeout(function(){msg.hidden=true;},8500);
+    }
   }
 
   function ringHtml(pct, cls) {
     var R = 44, C = 2 * Math.PI * R;
-    return '<span class="ring ' + (cls || "") + '"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="' + R + '" class="rg-t"/><circle cx="50" cy="50" r="' + R + '" class="rg-a" stroke-dasharray="' + (C * Math.min(pct, 100) / 100).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 50 50)"/></svg><b>' + num1(pct) + "%</b></span>";
+    return '<span class="ring ' + (cls || "") + '"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="' + R + '" class="rg-t"/><circle cx="50" cy="50" r="' + R + '" class="rg-a" stroke-dasharray="' + (C * Math.min(pct, 100) / 100).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 50 50)"/></svg><b>' + percent(pct) + "</b></span>";
   }
   function renderToday() {
     var t = today(), st = stats(), wd = weekday(t), set = state.set, sk = streak();
@@ -2501,11 +2593,11 @@ window.HIFZ_ABOUT_MORE = {
     if (isRest(t)) notes.push("без нового урока");
     var h = '<section class="hero"><div class="hero-in"><span class="eyebrow">' + DAYS_FULL[wd] + ", " + esc(nice(t)) + (notes.length ? " · " + notes.join(" · ") : "") + "</span>" +
       '<p class="hero-q">«И Мы, несомненно, облегчили Коран для поминания. Есть ли же тот, кто помянет?» <span>(54:17)</span></p></div>' +
-      '<button class="icon hero-gear" data-act="tab" data-tab="settings" aria-label="Настройки">' + ICON.gear + "</button></section>";
+      '</section>';
     h += '<div class="day"><div class="col">';
-    h += '<section class="card pcard"><div class="pc-top"><button class="pring" data-act="sheet" data-v="progress" aria-label="Прогресс: ' + num1(st.pct) + '% Корана">' + ringHtml(st.pct) + "</button>" +
-      '<div class="pinfo"><b>Корана</b><span>≈ ' + (st.pages < 10 ? num1(st.pages) : Math.round(st.pages)) + " из 604 стр.</span><span>" + st.hifz + " " + plural(st.hifz, "сура", "суры", "сур") + " наизусть" + (sk > 1 ? " · " + sk + " " + plural(sk, "день", "дня", "дней") + " подряд" : "") + "</span></div></div>" +
-      (state.current ? '<button class="btn primary wide pcta" data-act="continue">' + ICON.play + " Продолжить</button>" : '<button class="btn primary wide pcta" data-act="pick">Выбрать суру</button>') + "</section>";
+    h += '<section class="card pcard"><div class="pc-top"><button class="pring" data-act="sheet" data-v="progress" aria-label="Прогресс: ' + percent(st.pct) + ' Корана">' + ringHtml(st.pct) + "</button>" +
+      '<div class="pinfo"><b>Мой прогресс</b><span>≈ ' + (st.pages < 10 ? pageText(st.pages) : Math.round(st.pages)) + " из 604 стр.</span><span>" + st.hifz + " " + plural(st.hifz, "сура", "суры", "сур") + " наизусть" + (sk > 1 ? " · " + sk + " " + plural(sk, "день", "дня", "дней") + " подряд" : "") + "</span></div></div>" +
+      planHtml() + "</section>";
     h += (set.ustaz.indexOf(wd) !== -1 ? (state.journal.some(function (j) { return j.d === t; }) ? "" : ustazNote()) : set.ustaz.length ? "" : hwNote()) + sabakCard() + '</div><div class="col">' + manzilCard() + "</div></div>";
     return h;
   }
@@ -2551,7 +2643,7 @@ window.HIFZ_ABOUT_MORE = {
     h += '<button class="sura-line" data-act="open" data-n="' + n + '">' + medal(n, "md") + '<span class="sl-t"><b>' + esc(x.ru) + "</b><span>" + (hifz(n) ? "наизусть · " + ayahsW(x.ayahs) : doneCount(n) + " из " + ayahsW(x.ayahs) + " · учу " + rng(r[0], r[1])) + '</span></span><span class="ar">' + esc(x.ar) + "</span></button>";
     h += suraBar(n, nb >= 0 ? bl[nb] : null);
     h += stepChips(n);
-    if (!s.tr || !s.tf) h += '<p class="hint">' + (!s.tr ? "Начните со смысла: прочитайте перевод суры целиком" : "Прочитайте тафсир: о чём сура и почему ниспослана") + " — и отметьте шаг выше.</p>";
+
     var plainT = !!view.plain[n];
     h += '<div class="seg track mode-sw" role="group" aria-label="Вид"><button class="segb" data-act="sura-mode" data-n="' + n + '" data-v="0" aria-pressed="' + !plainT + '">Блоки</button><button class="segb" data-act="sura-mode" data-n="' + n + '" data-v="1" aria-pressed="' + plainT + '">Весь текст</button></div>';
     if (plainT) return h + plainHtml(n) + "</section>";
@@ -2567,7 +2659,7 @@ window.HIFZ_ABOUT_MORE = {
       return blockRow(n, b, i, bl.length, i === nb);
     }).join("") + "</ol>";
     if (!pin && learnedB.length >= 2 && view.showLearned) h += '<button class="link" data-act="show-learned">свернуть выученное</button>';
-    if (!pin && nb > 0) h += '<p class="hint">Перед новым блоком прочитайте выученные подряд.</p>';
+    if (!pin && nb > 0 && !state.usedNext) h += '<p class="hint">Перед новым блоком прочитайте выученные подряд.</p>';
     return h + "</section>";
   }
 
@@ -2576,13 +2668,13 @@ window.HIFZ_ABOUT_MORE = {
     var t = today();
     return '<ul class="rlist">' + due.map(function (r) {
       var late = diff(t, r.next);
-      return '<li><div class="rtop"><button class="rl" data-act="read" data-n="' + r.n + '" data-a="' + r.s + '" data-b="' + r.e + '"><b>' + esc(rLabel(r)) + "</b>" + (late > 0 ? '<span class="late">просрочено на ' + late + " дн.</span>" : '<span class="muted small">текст</span>') + "</button>" +
+      return '<li><div class="rtop"><button class="rl" data-act="read" data-review="' + r.id + '" data-n="' + r.n + '" data-a="' + r.s + '" data-b="' + r.e + '"><b>' + esc(rLabel(r)) + "</b>" + (late > 0 ? '<span class="late">просрочено на ' + late + " дн.</span>" : '<span class="muted small">текст</span>') + "</button>" +
         '<button class="icon" data-act="play" data-n="' + r.n + '" data-a="' + r.s + '" data-b="' + r.e + '" aria-label="Слушать">' + ICON.play + "</button></div>" + gradeBtns(r.id) + "</li>";
     }).join("") + "</ul>";
   }
   function nextFresh() {
     var up = state.reviews.slice().sort(function (a, b) { return a.next < b.next ? -1 : 1; })[0];
-    return up ? '<p class="muted small">Следующий повтор — ' + esc(rLabel(up)) + ", " + esc(niceShort(up.next)).replace(/\.$/, "") + ".</p>" : "";
+    return up ? '<p class="muted small">Следующий повтор — ' + esc(rLabel(up)) + ", " + esc(niceShort(up.next)).replace(/\.$/, "") + ' · <button class="link" data-act="early">Повторить сейчас</button></p>' : "";
   }
   function weakLine() {
     return state.weak.length ? '<button class="weak-line" data-act="sheet" data-v="weak"><span>Слабые места</span><b>' + state.weak.length + "</b>" + ICON.chev + "</button>" : "";
@@ -2590,11 +2682,11 @@ window.HIFZ_ABOUT_MORE = {
   function manzilCard() {
     var parts = manzilParts(), ci = cycleInfo(), t = today(), due = dueReviews();
     var h = '<section class="card"><div class="card-title"><h2>Манзиль</h2><button class="link" data-act="train">тренировка</button></div>';
-    if (!parts.length && !due.length) return h + '<p class="muted">Когда выучите первый отрывок, он появится здесь.</p>' + weakLine() + "</section>";
+    if (!parts.length && !due.length && !state.reviews.length) return h + '<p class="muted">Когда выучите первый отрывок, он появится здесь.</p>' + weakLine() + "</section>";
     if (due.length) h += '<p class="sub">Свежее · по интервалам <span class="count">' + due.length + "</span></p>" + freshList(due);
     if (parts.length) {
       var p = parts[ci.idx], doneT = !!state.manzil[t], miss = missedYesterday(parts), carried = state.carry[t];
-      h += '<p class="sub">' + esc(dayName(t, ci.idx)) + (p ? " · ≈ " + num1(p.pages) + " стр." : "") + "</p>";
+      h += '<p class="sub">' + esc(dayName(t, ci.idx)) + (p ? " · ≈ " + pageText(p.pages) + " стр." : "") + "</p>";
       if (p && p.rs) h += '<p class="muted small hz-l">' + esc(partLabel(p)) + "</p>";
       if (miss) {
         h += '<div class="miss"><span>Вчерашняя часть манзиля не отмечена.</span><div class="miss-btns"><button class="btn sm" data-act="m-carry" data-d="' + miss.d + '">Добавить к сегодня</button><button class="btn sm" data-act="m-shift">Сдвинуть круг</button>' +
@@ -2602,6 +2694,7 @@ window.HIFZ_ABOUT_MORE = {
       }
       var list = function (pp, d) { return '<ul class="mlist">' + pp.items.map(function (it) {
         var dn = itemDone(d, it);
+        if(d===t&&!dn&&pendingOverlap(it))return '<li><span class="muted small">Входит в повторение выше · зачтётся после успешной оценки</span></li>';
         return '<li class="' + (dn ? "done" : "") + '"><button class="tick sm' + (dn ? " on" : "") + '" data-act="m-item" data-d="' + d + '" data-k="' + itemKey(it) + '" aria-label="Отметить: ' + esc(itemLabel(it)) + '" aria-pressed="' + dn + '">' + ICON.check + '</button><button class="mitem" data-act="read" data-n="' + it.n + '" data-a="' + it.s + '" data-b="' + it.e + '"><span class="ar">' + esc(SURAS[it.n - 1].ar) + "</span><span>" + esc(itemLabel(it)) + '</span><span class="mopen">текст</span></button><button class="icon" data-act="play" data-n="' + it.n + '" data-a="' + it.s + '" data-b="' + it.e + '" aria-label="Слушать">' + ICON.play + "</button></li>";
       }).join("") + "</ul>"; };
       if (carried) {
@@ -2729,8 +2822,9 @@ window.HIFZ_ABOUT_MORE = {
     return '<div class="ayah' + (opts.hl === a ? " hl" : "") + (hidden ? " closed" : "") + '" id="ay-' + n + "-" + a + '">' + arHtml +
       (hidden ? "" : '<div class="t">' + esc(r[1]) + "</div>") +
       '<div class="ay-tools"><button class="ay-n' + (dn ? " on" : "") + '" data-act="ayah-toggle" data-n="' + n + '" data-a="' + a + '" aria-pressed="' + dn + '" aria-label="Аят ' + a + (dn ? ": выучен" : ": отметить выученным") + '">' + (dn ? ICON.check : "") + a + "</button>" + peek +
-      '<button class="icon sm' + (recOn ? " rec" : "") + '" data-act="' + (recOn ? "rec-stop" : "rec") + '" data-n="' + n + '" data-a="' + a + '" aria-label="' + (recOn ? "Остановить запись" : "Записать своё чтение") + '">' + (recOn ? ICON.stop : ICON.mic) + "</button>" +
-      (rec.urls[key] && !recOn ? '<button class="icon sm" data-act="rec-cmp" data-n="' + n + '" data-a="' + a + '" aria-label="Сравнить с чтецом">' + ICON.cmp + "</button>" : "") +
+      (recOn?"":'<details class="aymenu"><summary aria-label="Меню аята">⋯</summary><div><button class="tool" data-act="weak-add" data-n="'+n+'" data-a="'+a+'">Слабое место</button>')+
+      '<button class="icon sm' + (recOn ? " rec" : "") + '" data-act="' + (recOn ? "rec-stop" : "rec") + '" data-n="' + n + '" data-a="' + a + '" aria-label="' + (recOn ? "Остановить запись" : "Записать своё чтение") + '">' + (recOn ? ICON.stop : ICON.mic+" Запись") + "</button>" +
+      (rec.urls[key] && !recOn ? '<button class="icon sm" data-act="rec-cmp" data-n="' + n + '" data-a="' + a + '" aria-label="Сравнить с чтецом">' + ICON.cmp+" Сравнить" + "</button>" : "") + (recOn?"":"</div></details>") +
       '<button class="icon sm" data-act="play" data-n="' + n + '" data-a="' + a + '" data-b="' + a + '" aria-label="Слушать аят ' + a + '">' + ICON.play + '</button><button class="icon sm" data-act="tafsir" data-n="' + n + '" data-a="' + a + '" aria-label="Тафсир аята ' + a + '">' + ICON.book + "</button></div></div>";
   }
 
@@ -2826,17 +2920,24 @@ window.HIFZ_ABOUT_MORE = {
       var chk = view.check[key], hint = view.hint[key], lvl = view.hide[key] || 0, edit = view.edit === key;
       h += '<div class="bbody"><div class="btools">' +
         '<button class="tool" data-act="play-block" data-n="' + n + '" data-i="' + i + '">' + ICON.play + " Слушать</button>" +
+        '<button class="tool" data-act="tafsir" data-n="' + n + '" data-a="' + b.s + '" data-b="' + b.e + '">Тафсир'+(tafDone(n,b.s,b.e)?" ✓":"")+'</button>'+
+        '<button class="tool morebtn" data-act="moretools" data-n="'+n+'" data-i="'+i+'" aria-label="Инструменты блока" aria-expanded="'+(view.more===key)+'">⋯</button></div>';
+      if(view.more===key)h+='<div class="moregrid"><button class="tool" data-act="focus" data-n="'+n+'" data-i="'+i+'">Фокус</button>'+
         '<button class="tool" data-act="check-mode" data-n="' + n + '" data-i="' + i + '" aria-pressed="' + !!chk + '">Проверка</button>' +
         '<button class="tool" data-act="hide-mode" data-n="' + n + '" data-i="' + i + '" aria-pressed="' + !!lvl + '">Скрытие' + (lvl ? " " + HIDE_LABEL[lvl] : "") + "</button>" +
         '<button class="tool" data-act="hint-mode" data-n="' + n + '" data-i="' + i + '" aria-pressed="' + !!hint + '">Первые буквы</button>' +
-        '<button class="tool" data-act="tafsir" data-n="' + n + '" data-a="' + b.s + '" data-b="' + b.e + '">Тафсир</button></div>';
+      '<button class="link" data-act="edit-block" data-n="' + n + '" data-i="' + i + '">' + (edit ? "готово" : "изменить блок") + "</button>" +
+        (swActive() ? (view.dl[key] ? '<span class="muted small">' + ICON.check + " аудио без интернета</span>" : '<button class="link" data-act="dl-block" data-n="' + n + '" data-i="' + i + '">скачать аудио</button>') : "") + "</div>";
+
+
+
       if (b.e > b.s) {
         var anc = [];
         for (var aa = b.s; aa <= b.e; aa++) anc.push('<button class="anc' + (isDone(n, aa) ? " done" : "") + '" data-act="goto-ayah" data-n="' + n + '" data-a="' + aa + '" lang="ar"><sup>' + arNum(aa) + "</sup>" + esc(anchorOf(n, aa)) + "</button>");
         h += '<div class="route" dir="rtl" aria-label="Якоря аятов">' + anc.join('<span class="sep">·</span>') + "</div>";
       }
       if (lvl) h += '<p class="muted small">Скрыто ' + (lvl === 4 ? "всё" : "каждое " + ["", "пятое", "третье", "второе"][lvl] + " слово") + ". Нажмите на пропуск, чтобы подсмотреть; нажмите «Скрытие» ещё раз — скрыть больше.</p>";
-      if (edit) {
+      if (edit && view.more===key) {
         h += '<div class="bedit"><label class="full">Название<input type="text" class="bname" id="bn-' + n + "-" + i + '" data-n="' + n + '" data-i="' + i + '" value="' + esc(b.name) + '"></label>' +
           '<label>С аята<input type="number" class="bnum" id="bs-' + n + "-" + i + '" data-n="' + n + '" data-i="' + i + '" data-f="s" value="' + b.s + '"' + (i === 0 ? " disabled" : "") + "></label>" +
           '<label>По аят<input type="number" class="bnum" id="be-' + n + "-" + i + '" data-n="' + n + '" data-i="' + i + '" data-f="e" value="' + b.e + '"' + (i === total - 1 ? " disabled" : "") + "></label>" +
@@ -2845,16 +2946,18 @@ window.HIFZ_ABOUT_MORE = {
           '<div class="bedit-btns">' + (b.e > b.s ? '<button class="btn sm" data-act="split" data-n="' + n + '" data-i="' + i + '">Разделить</button>' : "") +
           (i < total - 1 ? '<button class="btn sm" data-act="merge" data-n="' + n + '" data-i="' + i + '">Объединить со следующим</button>' : "") + "</div></div>";
       }
-      if (chk) h += '<p class="muted small">Читайте по памяти. Застряли — «+ слово» откроет одно слово аята, «аят» — весь аят.</p>';
+      if (chk&&!state.usedCheck) h += '<p class="muted small">Читайте по памяти. Застряли — «+ слово» откроет одно слово аята, «аят» — весь аят.</p>';
       h += '<div class="text">';
       for (var a = b.s; a <= b.e; a++) h += ayahHtml(n, a, { check: !!chk, hint: !!hint, k: HIDE[lvl] });
       if (chk) h += '<div class="row center"><button class="link" data-act="check-all" data-n="' + n + '" data-i="' + i + '">открыть все</button><button class="link" data-act="check-reset" data-n="' + n + '" data-i="' + i + '">скрыть снова</button></div>';
-      if (!chk && !lvl && !hint) h += '<p class="muted small">Нажмите на номер аята, чтобы отметить его выученным, — большой блок можно учить по частям.</p>';
+      if (!state.usedAy && !chk && !lvl && !hint) h += '<p class="muted small">Нажмите на номер аята, чтобы отметить его выученным.</p>';
       h += "</div>";
       var dl = view.dl[key];
       if (swActive()) checkDownloaded(n, b, key);
-      h += '<div class="foot-links"><button class="link" data-act="edit-block" data-n="' + n + '" data-i="' + i + '">' + (edit ? "готово" : "изменить блок") + "</button>" +
-        (swActive() ? (dl ? '<span class="muted small">' + ICON.check + " аудио без интернета</span>" : '<button class="link" data-act="dl-block" data-n="' + n + '" data-i="' + i + '">скачать аудио</button>') : "") + "</div></div>";
+      if(!dn)h+='<button class="btn wide" data-act="block-toggle" data-n="'+n+'" data-i="'+i+'">Отметить блок выученным</button>';
+      if(dn&&i<total-1)h+='<button class="btn wide" data-act="next-block" data-n="'+n+'" data-i="'+(i+1)+'">Следующий блок →</button>';
+      h+="</div>";
+
     }
     return h + "</li>";
   }
@@ -2862,25 +2965,26 @@ window.HIFZ_ABOUT_MORE = {
   function renderManzil() {
     var parts = manzilParts(), ci = cycleInfo(), t = today();
     var total = parts.reduce(function (a, p) { return a + p.pages; }, 0);
-    var h = '<div class="page-head"><h1>Манзиль</h1><p class="muted small">Всё выученное (≈ ' + num1(total) + " стр.) разделено на " + ci.cyc + (state.set.manzilMode === "hizb" ? " частей по четвертям хизбов" : " частей, близких по объёму") + ". Отмечайте суры по отдельности или весь день.</p>" +
+    var h = '<div class="page-head"><h1>Манзиль</h1><p class="muted small">Всё выученное (≈ ' + pageText(total) + " стр.) разделено на " + ci.cyc + (state.set.manzilMode === "hizb" ? " частей по четвертям хизбов" : " частей, близких по объёму") + ". Отмечайте суры по отдельности или весь день.</p>" +
       chips("manzilMode", [["volume", "По объёму"], ["hizb", "По хизбам"]], state.set.manzilMode) + "</div>";
     var due = dueReviews();
-    h += '<button class="train-btn" data-act="train"><span class="ti">' + ICON.shuffle + '</span><span class="tt"><b>Тренировка</b><span>Случайный аят · проверить себя</span></span>' + ICON.chev + "</button>";
+    h += '<button class="train-btn" data-act="train"><span class="ti">' + ICON.shuffle + '</span><span class="tt"><b>Тренировка</b><span>Случайный аят · связки · быстрое занятие</span></span>' + ICON.chev + "</button>";
     h += '<section class="card fresh"><div class="card-title"><h2>Свежее</h2></div>' +
       '<p class="muted small">Недавно выученное · через ' + intervals().join(", ") + " дн.</p>" +
       (due.length ? freshList(due) : nextFresh() || '<p class="muted small">Свежих повторов нет.</p>') + weakLine() + "</section>";
     h += mzWaitHtml();
-    if (!parts.length) return h + '<p class="muted">Пока нечего повторять.</p>';
+    if (!parts.length) return h + '<p class="muted">В текущем круге пока нет отрывков.</p>';
     h += '<div class="manzil-grid">';
     for (var i = 0; i < ci.cyc; i++) {
       var p = parts[i], dd = addDays(ci.start, i), dn = !!state.manzil[dd];
       var nDone = p ? p.items.filter(function (it) { return itemDone(dd, it); }).length : 0, badge = ci.cyc === 7 ? DAYS[weekday(dd)] : String(i + 1);
-      h += '<div class="mday' + (dd === t ? " today" : "") + (dn ? " done" : "") + '"><div class="md-head"><span class="md-badge">' + (dn ? ICON.check : esc(badge)) + '</span><div class="md-t"><b>' + esc(dayName(dd, i)) + (dd === t ? ' <em class="md-now">сегодня</em>' : "") + "</b><span>" + esc(niceShort(dd)) + (p ? " · ≈ " + num1(p.pages) + " стр." : "") + "</span></div>" +
+      h += '<div class="mday' + (dd === t ? " today" : "") + (dn ? " done" : "") + '"><div class="md-head"><span class="md-badge">' + (dn ? ICON.check : esc(badge)) + '</span><div class="md-t"><b>' + esc(dayName(dd, i)) + (dd === t ? ' <em class="md-now">сегодня</em>' : "") + "</b><span>" + esc(niceShort(dd)) + (p ? " · ≈ " + pageText(p.pages) + " стр." : "") + "</span></div>" +
         '<button class="tick lg' + (dn ? " on" : "") + '" data-act="manzil" data-d="' + dd + '" aria-label="' + esc(dayName(dd, i)) + ': повторено" aria-pressed="' + dn + '">' + ICON.check + "</button></div>";
       if (p && p.items.length > 1) h += '<div class="md-bar" aria-hidden="true"><i style="width:' + (dn ? 100 : nDone / p.items.length * 100).toFixed(0) + '%"></i></div>';
       if (p && p.r0 !== undefined) h += '<span class="muted small">' + esc(partLabel(p)) + "</span>";
       if (p) h += '<ul class="mdl">' + p.items.map(function (it) {
         var idn = itemDone(dd, it);
+        if(dd===t&&!idn&&pendingOverlap(it))return '<li class="muted small">Входит в повторение выше</li>';
         return '<li class="' + (idn ? "done" : "") + '"><button class="tick xs' + (idn ? " on" : "") + '" data-act="m-item" data-d="' + dd + '" data-k="' + itemKey(it) + '" aria-label="Отметить: ' + esc(itemLabel(it)) + '">' + ICON.check + '</button><button class="link plain" data-act="read" data-n="' + it.n + '" data-a="' + it.s + '" data-b="' + it.e + '">' + esc(itemLabel(it)) + "</button></li>";
       }).join("") + "</ul>";
       else h += '<p class="muted small">Свободный день</p>';
@@ -2934,7 +3038,7 @@ window.HIFZ_ABOUT_MORE = {
       (swActive() ? '<button class="link" data-act="clear-audio">Удалить скачанное аудио</button>' : "") + "</section>";
     h += '<section class="card"><h2>Профиль и данные</h2><div class="field"><label for="st-name">Имя</label><input type="text" id="st-name" value="' + esc(s.name) + '" placeholder="Как к вам обращаться"></div>' +
       '<p class="muted small">' + (mode === "server" ? "Прогресс хранится в файле data/progress.json." : "Прогресс хранится в этом браузере. Сохраняйте резервную копию.") + "</p>" +
-      '<details class="backup"><summary>Резервная копия</summary><textarea id="bk" spellcheck="false">' + esc(JSON.stringify(state)) + '</textarea><div class="inline"><button class="btn sm" data-act="copy">Скопировать</button><button class="btn sm" data-act="import">Загрузить из поля</button></div></details>' +
+      '<div class="copies"><button class="btn primary" data-act="file-save">Скачать JSON</button><button class="btn" data-act="file-open">Открыть файл</button><input id="copyfile" type="file" accept=".json,application/json" hidden><button class="link" data-act="old-copy" data-v="undo">До последнего изменения</button><button class="link" data-act="old-copy" data-v="before13">До обновления</button></div><details class="backup"><summary>Резервная копия</summary><textarea id="bk" spellcheck="false">' + esc(JSON.stringify(state)) + '</textarea><div class="inline"><button class="btn sm" data-act="copy">Скопировать</button><button class="btn sm" data-act="import">Загрузить из поля</button></div></details>' +
       '<div class="foot-links"><button class="link" data-act="rerun">Пройти настройку заново</button>' +
       (view.confirm === "all" ? '<span class="warn-t">Удалить всё?</span><button class="link warn" data-act="reset-all">да</button><button class="link" data-act="cancel">нет</button>' : '<button class="link muted" data-act="ask" data-what="all">Начать с нуля</button>') + "</div></section>";
     h += '<section class="card tips"><h2>Методика</h2><ul>' + [
@@ -2984,6 +3088,11 @@ window.HIFZ_ABOUT_MORE = {
     h += '<div class="text">';
     for (var a = r.s; a <= r.e; a++) h += ayahHtml(r.n, a, { hl: r.hl });
     h += "</div>";
+    if(r.reviewId&&state.reviews.some(function(x){return x.id===r.reviewId;}))h+=gradeBtns(r.reviewId);
+    if(r.quick){
+      var exact=dueReviews().find(function(v){return v.id===itemKey(r);});
+      h+=exact?gradeBtns(exact.id):'<button class="btn primary wide" data-act="quick-done">Повторил</button>';
+    }
     return sheet("rd-t", '<div><h2 id="rd-t">' + esc(x.ru) + '</h2><span class="muted small">' + (r.s === 1 && r.e === x.ayahs ? ayahsW(x.ayahs) : "аяты " + rng(r.s, r.e)) + "</span></div>", h,
       '<button class="btn sm" data-act="play" data-n="' + r.n + '" data-a="' + r.s + '" data-b="' + r.e + '">' + ICON.play + ' Слушать</button><button class="link" data-act="open" data-n="' + r.n + '">к суре</button><button class="btn sm" data-act="tafsir" data-n="' + r.n + '" data-a="' + (r.hl || r.s) + '">Тафсир</button>');
   }
@@ -3000,7 +3109,7 @@ window.HIFZ_ABOUT_MORE = {
     var body = medal(n, "xl") + '<h2 id="dn-t">Сура «' + esc(x.ru) + "» выучена</h2>" +
       '<p class="dua" lang="ar" dir="rtl">ٱلْحَمْدُ لِلَّهِ ٱلَّذِي بِنِعْمَتِهِ تَتِمُّ ٱلصَّالِحَاتُ</p><p class="muted small">«Хвала Аллаху, по милости Которого совершаются благие дела»</p>' +
       '<p class="done-sum">' + ayahsW(x.ayahs) + " · ≈ " + num1(pagesOf(n)) + " стр." + (days ? " · выучено за " + days + " " + plural(days, "день", "дня", "дней") : "") + "</p>" +
-      (full(n) ? "" : '<p class="muted small">Отметьте перевод и тафсир — тогда сура будет заучена полностью.</p>' + stepChips(n)) +
+      (full(n) ? "" : '<p class="muted small">Прочитайте тафсир с переводом — тогда сура будет заучена полностью.</p>' + stepChips(n)) +
       '<p class="muted small">Первый повтор — завтра, затем по интервалам. В манзиль сура войдёт с ' + esc(niceShort(addDays(cycleInfo().start, cycleInfo().cyc))) + ".</p>" +
       keepToggle(n);
     var foot = (nx ? '<button class="btn" data-act="done-pick">Другую суру</button><button class="btn primary" data-act="done-next">Учить «' + esc(SURAS[nx - 1].ru) + "»</button>" : '<span></span><button class="btn primary" data-act="close">Альхамдулиллях</button>');
@@ -3076,7 +3185,7 @@ window.HIFZ_ABOUT_MORE = {
     if (kind === "journal") return journalHtml();
     if (kind === "progress") return progressHtml();
     if (kind === "train") {
-      if ((view.trainTab || "rand") === "quiz") { if (!view.quiz) view.quiz = buildQuiz(); return quizHtml(); }
+      if(view.trainTab==="quick")return sheet("tr-t",trainHead(),quickHtml()); if ((view.trainTab || "rand") === "quiz") { if (!view.quiz) view.quiz = buildQuiz(); return quizHtml(); }
       if (!view.rnd) pickRand();
       return sheet("tr-t", trainHead(), randHtml());
     }
@@ -3117,7 +3226,7 @@ window.HIFZ_ABOUT_MORE = {
     if (!z.qs.length) return sheet("tr-t", trainHead(), '<p class="muted">Пока мало выученного для проверки связок. Выучите хотя бы два соседних аята или блока.</p>');
     if (z.i >= z.qs.length) {
       return sheet("tr-t", trainHead(), '<div class="center"><p class="score">' + z.score + " из " + z.qs.length + '</p><p class="muted">' + (z.missed ? "Забытые места добавлены в слабые — повторите их." : "Все связки на месте. Машаллах!") + "</p></div>",
-        '<button class="btn" data-act="close">Закрыть</button><button class="btn primary" data-act="quiz">Ещё раз</button>');
+        (z.missed?'<button class="btn" data-act="repeat-links">Только ошибки</button>':'')+'<button class="btn" data-act="close">Закрыть</button><button class="btn primary" data-act="quiz">Ещё раз</button>');
     }
     var q = z.qs[z.i], x = SURAS[q.n - 1], body = "", foot = "";
     if (q.t === "ayah" || q.t === "block") {
@@ -3129,12 +3238,12 @@ window.HIFZ_ABOUT_MORE = {
       foot = z.shown ? '<button class="btn" data-act="quiz-ans" data-ok="0">Не вспомнил</button><button class="btn primary" data-act="quiz-ans" data-ok="1">Вспомнил</button>'
         : '<button class="btn sm" data-act="play" data-n="' + q.n + '" data-a="' + showA + '" data-b="' + showA + '">' + ICON.play + '</button><button class="btn primary" data-act="quiz-show">Показать ответ</button>';
     } else {
-      body += '<p class="qq">Какая сура идёт после «' + esc(x.ru) + "»?</p>";
+      body += '<div class="ayah"><div class="a" dir="rtl" lang="ar">'+esc(rows(q.n)[count(q.n)-1][0])+"</div></div>"; body += '<p class="qq">Какая сура идёт после «' + esc(x.ru) + "»?</p>";
       body += '<div class="qopts">' + q.opts.map(function (o) {
         var cls = z.pick === null ? "" : o === q.n + 1 ? " right" : o === z.pick ? " wrong" : "";
         return '<button class="qopt' + cls + '" data-act="quiz-opt" data-v="' + o + '"' + (z.pick !== null ? " disabled" : "") + '><b>' + esc(SURAS[o - 1].ru) + '</b><span class="ar">' + esc(SURAS[o - 1].ar) + "</span></button>";
       }).join("") + "</div>";
-      foot = z.pick !== null ? '<span></span><button class="btn primary" data-act="quiz-next">Дальше</button>' : "";
+      if(z.pick!==null)body+='<div class="ayah"><div class="a" dir="rtl" lang="ar">'+esc(rows(q.n+1)[0][0])+"</div></div>"; foot = z.pick !== null ? '<span></span><button class="btn primary" data-act="quiz-next">Дальше</button>' : "";
     }
     return sheet("tr-t", trainHead("Вопрос " + (z.i + 1) + " из " + z.qs.length + " · связки аятов, блоков и сур"), body, foot);
   }
@@ -3206,12 +3315,12 @@ window.HIFZ_ABOUT_MORE = {
       var dd = parse(d);
       return { v: pagesAt(d), l: R === "w" ? DAYS[weekday(d)] + "|" + dd.getDate() : dd.getDate() + "." + pad(dd.getMonth() + 1) };
     });
-    var delta = pts[pts.length - 1].v - pts[0].v;
-    var body = tabs + '<div class="pr-card"><div class="pc-top">' + ringHtml(st.pct, "lg") + '<div class="pinfo"><b>Коран</b><span>≈ ' + num1(st.pages) + " из 604 стр.</span><span>" + st.hifz + " " + plural(st.hifz, "сура", "суры", "сур") + " · " + sk + " " + plural(sk, "день", "дня", "дней") + " подряд</span></div></div>" +
+    var delta = pts[pts.length - 1].v - pagesAt(addDays(dates[0],-1));
+    var body = tabs + '<div class="pr-card"><div class="pc-top">' + ringHtml(st.pct, "lg") + '<div class="pinfo"><b>Коран</b><span>≈ ' + pageText(st.pages) + " из 604 стр.</span><span>" + st.hifz + " " + plural(st.hifz, "сура", "суры", "сур") + " · " + sk + " " + plural(sk, "день", "дня", "дней") + " подряд</span></div></div>" +
       lineChart(pts, { label: "Выучено страниц по дням", h: 150 }) +
-      '<p class="muted small center">' + (delta > 0.005 ? "+" + num1(delta) + " стр. за " + (R === "w" ? "неделю" : R === "m" ? "месяц" : "всё время") : "Страниц выучено: ≈ " + num1(st.pages)) + "</p></div>";
+      '<p class="muted small center">' + (delta > 0.005 ? "+" + (delta<.1?delta.toFixed(2).replace(".",","):num1(delta)) + " стр. за " + (R === "w" ? "неделю" : R === "m" ? "месяц" : "всё время") : "Страниц выучено: ≈ " + pageText(st.pages)) + "</p></div>";
     body += '<div class="motiv"><span class="mv-i">' + ICON.leaf + "</span><p>" + (delta > 0.005 ? "С каждым днём ты становишься ближе к своей цели" : "Даже маленький шаг каждый день ведёт к цели") + ' <span class="heart">' + ICON.heart + "</span></p></div>";
-    var wins = [];
+    body+=periodInfo(dates); var wins = [];
     SURAS.forEach(function (x) { var s = state.suras[x.n]; if (s && s.doneD && hifz(x.n)) wins.push({ d: s.doneD, t: x.ru + " (1–" + x.ayahs + ")" }); });
     Object.keys(state.miles).forEach(function (k) { if (/^(p\d+|juz1|j\d+|s\d+)$/.test(k)) wins.push({ d: state.miles[k], t: mileTitle(k) }); });
     wins.sort(function (a, b) { return a.d < b.d ? 1 : -1; });
@@ -3238,7 +3347,7 @@ window.HIFZ_ABOUT_MORE = {
     return out;
   }
   function pickRand() {
-    var pool = trPool();
+    var pool = trPool().filter(function(x){return x[1]<count(x[0]);});
     if (!pool.length) { view.rnd = { none: true }; return; }
     var p = pool[Math.floor(Math.random() * pool.length)];
     if (view.rnd && !view.rnd.none && pool.length > 1 && p[0] === view.rnd.n && p[1] === view.rnd.list[0]) p = pool[(pool.indexOf(p) + 1) % pool.length];
@@ -3246,7 +3355,7 @@ window.HIFZ_ABOUT_MORE = {
   }
   function trainHead(sub) {
     var tb = view.trainTab || "rand";
-    return '<div class="tr-head"><h2 id="tr-t">Тренировка</h2><div class="seg track" role="group"><button class="segb" data-act="train-tab" data-v="rand" aria-pressed="' + (tb === "rand") + '">Случайный аят</button><button class="segb" data-act="train-tab" data-v="quiz" aria-pressed="' + (tb === "quiz") + '">Проверить себя</button></div>' + (sub ? '<span class="muted small">' + sub + "</span>" : "") + "</div>";
+    return '<div class="tr-head"><h2 id="tr-t">Тренировка</h2><div class="seg track" role="group"><button class="segb" data-act="train-tab" data-v="rand" aria-pressed="' + (tb === "rand") + '">Случайный аят</button><button class="segb" data-act="train-tab" data-v="quiz" aria-pressed="' + (tb === "quiz") + '">Связки</button><button class="segb" data-act="train-tab" data-v="quick" aria-pressed="' + (tb==="quick") + '">Быстро</button></div>'+(tb==="quiz"?linkTabs():"")+' ' + (sub ? '<span class="muted small">' + sub + "</span>" : "") + "</div>";
   }
   function randHtml() {
     var tr = trSet(), r = view.rnd, body = "";
@@ -3356,9 +3465,9 @@ window.HIFZ_ABOUT_MORE = {
       h += '<h2 id="ob-t">Смысл выученных сур</h2>';
       if (whole2.length) {
         h += '<p class="muted">Сура считается заученной полностью, когда изучены перевод, тафсир и текст. Что из этого уже сделано для выученных сур?</p>' +
-          '<label class="switch"><input type="checkbox" id="ob-tr"' + (o.tr ? " checked" : "") + "><span>Перевод читал</span></label>" +
-          '<label class="switch"><input type="checkbox" id="ob-tf"' + (o.tf ? " checked" : "") + "><span>Тафсир изучал</span></label>" +
-          '<p class="muted small">Можно поменять потом в карточке каждой суры.</p>';
+
+          '<label class="switch"><input type="checkbox" id="ob-tf"' + (o.tf ? " checked" : "") + "><span>Изучил тафсир с переводом</span></label>" +
+          '<p class="muted small">Позже можно прочитать тафсир по блокам.</p>';
       } else h += '<p class="muted">Для каждой новой суры приложение сначала предложит прочитать перевод и тафсир — так учить легче.</p>';
     } else if (st === 3) {
       h += '<h2 id="ob-t">Как будете учить</h2>' +
@@ -3397,7 +3506,9 @@ window.HIFZ_ABOUT_MORE = {
     if (!m) {
       if (t.err) h += '<div class="empty">' + esc(t.err) + '<div class="row center"><button class="btn sm primary" data-act="tafsir-retry">Повторить</button><a class="btn sm" href="https://quran.com/ru/' + n + ":" + a + '/tafsirs" target="_blank" rel="noopener">quran.com</a></div></div>';
       else h += '<div class="empty">Загружаю тафсир…</div>';
-    } else h += '<p class="muted small">Выделите фрагмент толкования — его можно добавить в конспект суры.</p>';
+    } else if(!state.tafRead) h += '<p class="muted small">Выделите фрагмент толкования — его можно добавить в конспект суры.</p>';
+    if(m && Object.keys(m).some(function(k){return +k>=a && +k<=b && m[k];}))
+      h+='<button class="btn primary wide" data-act="taf-read">Прочитано'+(tafDone(n,a,b)?" ✓":"")+'</button>';
     if (t.all) return sheet("tf-t", '<div><h2 id="tf-t">Тафсир Ибн Касира</h2><span class="muted small">' + esc(x.ru) + " · вся сура, " + ayahsW(count(n)) + "</span></div>", h,
       m ? '<span></span><span class="tf-mid"><button class="link" id="tf-copy" data-act="tafsir-copy">копировать</button><button class="btn sm primary" id="tf-add" data-act="tafsir-note" hidden>+ В конспект</button></span><span></span>' : "");
     var foot = (a > 1 ? '<button class="btn sm" data-act="tafsir-step" data-d="-1">← Аят ' + (a - 1) + "</button>" : "<span></span>") +
@@ -3408,9 +3519,9 @@ window.HIFZ_ABOUT_MORE = {
   function openTafsir(n, a, b, all) {
     view.tafsir = { n: n, a: a, b: b || a, err: "", all: !!all }; tfSel = null;
     render();
-    if (tafsirMem[n]) return;
+    if(tafsirMem[n]&&Object.keys(tafsirMem[n]).length===1&&(!tafsirMem[n][a]||b>a))delete tafsirMem[n];if (tafsirMem[n]) return;
     getTafsir(n).then(function () { if (view.tafsir && view.tafsir.n === n) render(); }, function () {
-      getTafsirAyah(n, a).then(function (txt) { tafsirMem[n] = tafsirMem[n] || {}; tafsirMem[n][a] = txt; if (view.tafsir) render(); }, function () {
+      if(!view.tafsir||view.tafsir.n!==n)return;if(b&&b>a){view.tafsir.err="Не удалось загрузить весь отрывок. Проверьте интернет.";render();return;} getTafsirAyah(n, a).then(function (txt) { tafsirMem[n] = tafsirMem[n] || {}; tafsirMem[n][a] = txt; if (view.tafsir) render(); }, function () {
         if (view.tafsir && view.tafsir.n === n) { view.tafsir.err = "Не удалось загрузить тафсир. Проверьте интернет."; render(); }
       });
     });
@@ -3458,13 +3569,13 @@ window.HIFZ_ABOUT_MORE = {
     clearTimeout(viewSaveT);
     viewSaveT = setTimeout(function () {
       view.scroll[viewKey()] = window.scrollY;
-      try { localStorage.setItem("hifz.view", JSON.stringify({ tab: view.tab, sura: view.sura, lastSura: view.lastSura, openB: view.openB, scroll: view.scroll, plain: view.plain })); } catch (e) { /* ignore */ }
+      try { localStorage.setItem("hifz.view", JSON.stringify({ tab: view.tab, sura: view.sura, lastSura: view.lastSura, openB: view.openB, scroll: view.scroll, plain: view.plain,check:view.check,hide:view.hide,hint:view.hint,wordRev:view.wordRev })); } catch (e) { /* ignore */ }
     }, 150);
   }
   function restoreView() {
     try {
       var v = JSON.parse(localStorage.getItem("hifz.view") || "null");
-      if (v) { view.tab = v.tab || "today"; view.sura = v.sura || null; view.openB = v.openB || null; view.lastSura = v.lastSura || null; view.scroll = v.scroll || {}; view.plain = v.plain || {}; }
+      if (v) {view.check=v.check||{};view.hide=v.hide||{};view.hint=v.hint||{};view.wordRev=v.wordRev||{}; view.tab = v.tab || "today"; view.sura = v.sura || null; view.openB = v.openB || null; view.lastSura = v.lastSura || null; view.scroll = v.scroll || {}; view.plain = v.plain || {}; }
     } catch (e) { /* ignore */ }
   }
   window.addEventListener("scroll", function () { updateSticky(); if (state && state.setup) saveView(); }, { passive: true });
@@ -3508,9 +3619,330 @@ window.HIFZ_ABOUT_MORE = {
     else window.scrollTo(0, view.scroll[viewKey()] || 0);
     saveView();
   }
+
+  // Изменения прогресса и расписания
+  var undoState, undoAfter, pendingUndo;
+  function storageError(){
+    var msg=document.getElementById("store-warning");
+    if(!msg){msg=document.createElement("p");msg.id="store-warning";document.body.prepend(msg);}
+    msg.textContent="Не удалось записать данные в браузер. Скачайте копию в настройках.";
+  }
+  function snapshot(){
+    undoState=JSON.stringify(state);pendingUndo=true;
+    try{localStorage.setItem(KEY+".undo",undoState);}catch(e){storageError();}
+  }
+  function guard(n,a,b,on,force){
+    var num=on?b-a+1-doneCount(n,a,b):doneCount(n,a,b);
+    if((force||num>1)&&!confirm(SURAS[n-1].ru+" · "+rng(a,b)+"\n"+(on?"Отметить выученными":"Снять отметки")+" ("+ayahsW(num)+")?"+(!on?" Связанные повторы будут удалены.":"")))return false;
+    snapshot();return true;
+  }
+  function percent(p){return p>0&&p<1?"&lt;1%":num1(p)+"%";}
+  function pageText(x){return x>0&&x<.05?"&lt;0,1":num1(x);}
+  function cut(r,a,b){
+    return Object.assign({},r,{s:a,e:b,id:r.n+":"+a+"-"+b});
+  }
+  function cleanReviews(){
+    var out=[];
+    state.reviews.forEach(function(r){
+      var start=0;
+      for(var j=r.s;j<=r.e+1;j++){
+        if(j<=r.e && isDone(r.n,j)){if(!start)start=j;}
+        else if(start){out.push(cut(r,start,j-1));start=0;}
+      }
+    });
+    state.reviews=out;
+  }
+  function removed(n,a,b){
+    if(state.mz && state.mz.done[n]){
+      var bits=state.mz.done[n].split("");
+      for(var j=a;j<=b;j++)bits[j-1]="0";
+      state.mz.done[n]=bits.join("");
+    }
+    cleanReviews();view.rnd=null;view.quiz=null;
+    delete S(n).doneD;
+    state.weak=state.weak.filter(function(w){return w.n!==n||w.src!=="forgot"||w.e<a||w.s>b;});
+    if(state.pin===n)state.pin=null;
+    if(state.completedDay===today())delete state.completedDay;
+    if(!state.current)state.current=n;
+    var t=today();
+    Object.keys(state.mitems[t]||{}).forEach(function(k){
+      var p=k.split(/[:-]/).map(Number);
+      if(p[0]===n&&p[1]<=b&&p[2]>=a)delete state.mitems[t][k];
+    });
+  }
+  function mergeReview(n,a,b){
+    var out=[],next=addDays(today(),intervals()[0]);
+    state.reviews.forEach(function(r){
+      if(r.n!==n||r.s>b||r.e<a){out.push(r);return;}
+      if(r.s<a)out.push(cut(r,r.s,a-1));
+      if(r.e>b)out.push(cut(r,b+1,r.e));
+      if(r.next<next)next=r.next;
+    });
+    out.push(cut({n:n,stage:0,next:next},a,b));state.reviews=out;
+  }
+  function gradeTime(id,g){
+    var r=state.reviews.find(function(x){return x.id===id;});
+    if(!r)return "";
+    var d=intervals()[g==="forgot"?0:r.stage+(g==="easy"?2:0)];
+    return d?d+" "+plural(d,"день","дня","дней"):"Завершить";
+  }
+  function credit(r){
+    var t=today(),p=manzilParts()[cycleInfo().idx];
+    if(!p||state.manzil[t])return;
+    var marks=state.mitems[t]=state.mitems[t]||{};
+    var ok=state.log.filter(function(x){return x.d===t&&x.g!=="forgot";}).map(function(x){
+      var f=x.id.split(/[:-]/).map(Number);return {n:f[0],s:f[1],e:f[2]};
+    }).concat([r]);
+    p.items.forEach(function(it){
+      for(var k=it.s;k<=it.e;k++)if(!ok.some(function(z){return z.n===it.n&&z.s<=k&&z.e>=k;}))return;
+      marks[itemKey(it)]=1;
+    });
+    if(p.items.length&&p.items.every(function(it){return marks[itemKey(it)];}))state.manzil[t]=true;
+  }
+  function tafDone(n,a,b){
+    var s=S(n);if(s.tf&&s.tr)return true;
+    for(var k=a;k<=b;k++)if(!(s.tread||{})[k])return false;
+    return true;
+  }
+  function tafLabel(n){
+    var s=S(n),num=Object.keys(s.tread||{}).length;
+    return s.tf&&s.tr?"":num?num+"/"+count(n):"с переводом";
+  }
+  function planHtml(){
+    var t=today(),n=state.pin||state.current,due=dueReviews(),p=manzilParts()[cycleInfo().idx];
+    var fresh=!!due.length||state.log.some(function(x){return x.d===t;});
+    var learned=state.dayBase&&state.dayBase.d===t ? stats().pages-state.dayBase.p>=state.set.norm-.00001||state.completedDay===t : state.newD===t,rest=isRest(t),mz=!!state.manzil[t];
+    var b=n&&blocksOf(n).find(function(x){return !blockDone(n,x);});
+    var unread=b&&!tafDone(n,b.s,b.e),name=n?SURAS[n-1].ru:"";
+    var action="continue",label="Продолжить";
+    if(due.length){action="due";label="Повторить · "+rLabel(due[0]);}
+    else if((learned||rest||!n)&&p&&!mz){action="daily";label="Открыть манзиль";}
+    else if(learned||rest){action="train";label="План выполнен · Тренировка";}
+    else if(!n){action="pick";label="Выбрать суру";}
+    else if(!b){action="focus";label="Проверить себя";}
+    else if(unread){action="tafsir";label=(!doneCount(n)&&!S(n).tread?"Начать · Тафсир":"Читать тафсир")+" "+rng(b.s,b.e);}
+    else label=(doneCount(n)?"Продолжить":"Начать хифз")+" · "+rng(b.s,b.e);
+    function row(title,v,ok,act){
+      return '<button class="dayrow" data-act="'+act+'"><span>'+(ok?"✓ ":"")+title+'</span><small>'+esc(v)+'</small></button>';
+    }
+    var tasks =
+      row("Повторение",due.length?due.length+" к повтору":fresh?"Готово":state.reviews.length?"На сегодня нет":"Пока нет",fresh&&!due.length,due.length?"due":"daily")+
+      row("Новое",rest?"День отдыха":learned?"Выполнено":name||"Выбрать",learned,n?"continue":"pick")+
+      row("Манзиль",mz?"Прочитан":p?pageText(p.pages).replace("&lt;","<")+" стр.":"Нет задания",mz,"daily");
+    if(action==="train"){
+      return '<details class="daily day-complete"><summary>✓ На сегодня всё выполнено</summary>'+tasks+
+        '<button class="link" data-act="train">Тренировка</button></details>';
+    }
+    return '<div class="daily"><b>План на сегодня</b>'+tasks+
+      '</div><button class="btn primary wide pcta" data-act="'+action+'" data-n="'+(n||0)+'" data-a="'+(b?b.s:1)+'" data-b="'+(b?b.e:1)+'">'+esc(label)+'</button>';
+  }
+  function periodInfo(dates){
+    var a=dates[0],b=today(),days=Object.keys(state.days).filter(function(d){return d>=a&&d<=b;});
+    var logs=state.log.filter(function(x){return x.d>=a&&x.d<=b;});
+    return '<section class="card"><b>'+niceShort(a)+" — "+niceShort(b)+'</b><p class="muted small">Дней занятий · '+days.length+"　Оценок · "+logs.length+'</p>'+
+      '<div class="activity">'+(view.prR==="a"?"":dates.map(function(d){
+        return '<i title="'+nice(d)+'" class="'+(state.days[d]?"active":"")+'"></i>';
+      }).join(""))+'</div><details><summary>По датам</summary>'+days.sort().reverse().map(function(d){
+        return '<p class="small">'+esc(d)+" · "+pageText(pagesAt(d))+" стр. всего · оценок "+logs.filter(function(x){return x.d===d;}).length+"</p>";
+      }).join("")+'</details></section>';
+  }
+
+  function linkTabs(){
+    return '<div class="linktabs">'+[["all","Все"],["ayah","Аяты"],["block","Блоки"],["sura","Суры"]].map(function(v){
+      return '<button class="tool" data-act="links" data-v="'+v[0]+'" aria-pressed="'+((view.links||"all")===v[0])+'">'+v[1]+'</button>';
+    }).join("")+'</div>';
+  }
+  function quickHtml(){
+    var minutes=view.minutes||5, budget=minutes/3,used={},list=[];
+    function add(n,a,b,tag){
+      for(var i=a;i<=b&&budget>0;i++){
+        var id=n+":"+i;if(used[id])continue;used[id]=1;
+        var last=list[list.length-1];
+        if(last&&last.n===n&&last.e===i-1&&last.tag===tag)last.e=i;
+        else list.push({n:n,s:i,e:i,tag:tag});
+        budget-=pagesOf(n,i,i);
+      }
+    }
+    state.weak.forEach(function(r){if(r.src==="manual"||r.src==="ustaz"||blockDone(r.n,r))add(r.n,r.s,r.e,"Слабое место");});
+    dueReviews().forEach(function(r){add(r.n,r.s,r.e,"Повтор · "+niceShort(r.next));});
+    var recent={};
+    function seen(id,d){
+      var x=id.split(/[:-]/).map(Number);
+      for(var j=x[1];j<=x[2];j++){var k=x[0]+":"+j;if(!recent[k]||recent[k]<d)recent[k]=d;}
+    }
+    state.log.forEach(function(r){seen(r.id,r.d);});
+    Object.keys(state.mitems).forEach(function(d){Object.keys(state.mitems[d]).forEach(function(id){seen(id,d);});});
+    var pool=[];
+    SURAS.forEach(function(x){for(var i=1;i<=x.ayahs;i++)if(isDone(x.n,i))pool.push([x.n,i,recent[x.n+":"+i]||""]);});
+    pool.sort(function(a,b){return a[2].localeCompare(b[2]);}).forEach(function(x){add(x[0],x[1],x[1],x[2]?"Последний повтор · "+niceShort(x[2]):"Нет записи о повторе");});
+    return '<div class="linktabs">'+[5,10,20].map(function(m){return '<button class="tool" data-act="minutes" data-v="'+m+'" aria-pressed="'+(minutes===m)+'">'+m+' мин</button>';}).join("")+
+      '</div><p class="muted small">Около 3 минут на страницу. Сначала сложные места и просроченные повторы.</p>'+
+      (list.map(function(r){return '<button class="dayrow" data-quick="1" data-act="read" data-n="'+r.n+'" data-a="'+r.s+'" data-b="'+r.e+'">'+esc(itemLabel(r))+'<small>'+esc(r.tag)+'</small></button>';}).join("")||"Пока нет материала.");
+  }
+  function focusHtml(){
+    var f=view.focus,a=f.a,n=f.n,row=rows(n)[a-1];
+    return '<section class="focusbox"><div class="card-title"><button class="link" data-act="exit-focus">‹ Назад</button><b>'+esc(SURAS[n-1].ru)+'</b><span>'+a+' / '+count(n)+'</span></div>'+
+      '<div class="linktabs">'+["Читаю","Запоминаю","Проверяю"].map(function(v,i){return '<button class="tool" data-act="fmode" data-v="'+i+'" aria-pressed="'+(i===f.mode)+'">'+v+'</button>';}).join("")+'</div>'+
+      '<div class="ayah"><div class="a" lang="ar" dir="rtl">'+(f.mode===2&&!f.show?"﴿"+arNum(a)+"﴾":wordsHtml(row[0],0,f.mode===1&&!f.show))+'</div>'+
+      (f.mode&&!f.show?'<button class="link" data-act="reveal">Открыть аят</button>':'<p class="t">'+esc(row[1])+'</p>')+'</div>'+
+      '<div class="linktabs"><button class="btn" aria-label="Предыдущий аят" data-act="fprev" '+(a===1?"disabled":"")+'>‹</button><button class="btn primary" data-act="play" data-n="'+n+'" data-a="'+a+'" data-b="'+a+'">'+ICON.play+' Слушать</button><button class="btn" aria-label="Следующий аят" data-act="fnext" '+(a===count(n)?"disabled":"")+'>›</button></div>'+
+      '<button class="link" data-act="ayah-toggle" data-n="'+n+'" data-a="'+a+'">'+(isDone(n,a)?"✓ Выучено":"Отметить выученным")+'</button></section>';
+  }
+  var touch;
+  document.addEventListener("touchstart",function(e){touch=e.touches[0];},{passive:true});
+  document.addEventListener("touchend",function(e){
+    if(!view.focus||!touch||document.body.classList.contains("locked"))return;
+    var dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
+    if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))act(dx<0?"fnext":"fprev",document.body);
+  });
+  function categories(){
+    var cats=document.querySelectorAll("#main section.card");
+    cats.forEach(function(el,i){
+      var h=el.querySelector("h2");if(!h)return;
+      var d=document.createElement("details"),s=document.createElement("summary");
+      s.textContent=h.textContent;h.remove();d.className="card category";d.appendChild(s);
+      el.replaceWith(d);while(el.firstChild)d.appendChild(el.firstChild);
+      d.open=!!view.categories[i];d.ontoggle=function(){view.categories[i]=d.open;};
+    });
+  }
+  view.categories={};
+  function downloadCopy(raw){
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([raw],{type:"application/json"}));
+    a.download="hifz-"+today()+".json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},30000);
+  }
+  function restoreCopy(raw){
+    try{
+      var x=JSON.parse(raw,function(k,v){
+        if(["__proto__","prototype","constructor"].includes(k))throw Error();
+        if(typeof v==="string"&&!/^\d+$/.test(k)&&!["note","name","w","text","dsc","title","hw","comment"].includes(k)&&/[<>"]/.test(v)&&k!=="d")throw Error();
+        return v;
+      });
+      if(!x||!x.setup||!x.suras||typeof x.suras!=="object"||Array.isArray(x.suras))throw Error();
+      var voices=x.voiceBackup||{};delete x.voiceBackup;var st=migrate(x);if(!st)throw Error();
+      function check(v){if(!v)throw Error();}
+      function valid(n){return Number.isInteger(n)&&n>=1&&n<=114;}
+      function span(r){check(valid(r.n)&&Number.isInteger(r.s)&&Number.isInteger(r.e)&&r.s>0&&r.e<=count(r.n)&&r.e>=r.s);}
+      var cnt=0;
+      Object.keys(st.suras).forEach(function(k){
+        var s=st.suras[k];check(valid(+k)&&typeof s.done==="string"&&/^[01]*$/.test(s.done)&&s.done.length<=count(+k));
+        cnt+=s.done.split("1").length-1;
+        if(s.range)span({n:+k,s:s.range[0],e:s.range[1]});
+        if(s.blocks)s.blocks.forEach(function(b){span({n:+k,s:b.s,e:b.e});});
+      });
+      check(!st.current||valid(st.current));check(!st.pin||valid(st.pin));
+      st.reviews.concat(st.weak).forEach(span);
+      check(Array.isArray(st.set.intervals)&&st.set.intervals.length&&[7,10,14].includes(st.set.cycle));
+      check(Array.isArray(st.log)&&Array.isArray(st.journal)&&Array.isArray(st.weak)&&Array.isArray(st.reviews));
+      if(!confirm("Заменить текущий профиль ("+ayahsW(stats().ayahs)+") копией ("+ayahsW(cnt)+")?"))return;
+      var old=state;
+      try{
+        localStorage.setItem(KEY+".undo",JSON.stringify(old));
+        state=st;cleanReviews();stats();manzilParts();planHtml();renderToday();progressHtml();renderSettings();
+        localStorage.setItem(KEY,JSON.stringify(st));
+      }catch(err){state=old;throw err;}
+      stopAudio(true);view.ob=view.sheet=view.reader=view.tafsir=view.done=view.focus=view.sura=view.openB=view.quiz=view.rnd=view.celebrate=null;
+      view.tab="today";view.plain={};view.check={};view.wordRev={};view.scroll={};view.hint={};view.hide={};applyTheme();save();render();saveView();window.scrollTo(0,0);toast("Профиль восстановлен");if(Object.keys(voices).length)restoreVoices(voices);
+    }catch(e){toast("Не удалось загрузить копию. Проверьте файл и свободное место.");}
+  }
+  document.addEventListener("change",function(e){
+    if(e.target.id!=="copyfile"||!e.target.files[0])return;
+    var reader=new FileReader();reader.onload=function(){restoreCopy(reader.result);};reader.onerror=function(){toast("Ошибка чтения файла");};
+    reader.readAsText(e.target.files[0]);e.target.value="";
+  });
+
+  function pendingOverlap(it){
+    return dueReviews().some(function(r){return r.n===it.n&&r.s<=it.s&&r.e>=it.e;});
+  }
+  function recordMiss(q){
+    var z=view.quiz;z.errors=z.errors||[];z.errors.push(q);
+  }
+  function dayStart(){
+    if(!state.dayBase||state.dayBase.d!==today())state.dayBase={d:today(),p:stats().pages};
+  }
+
+  async function exportProfile(){
+    var copy=JSON.parse(JSON.stringify(state)),keys=Object.keys(rec.urls);
+    if(keys.length&&confirm("Включить личные записи чтения ("+keys.length+")? Файл станет больше.")){
+      copy.voiceBackup={};
+      try{
+        for(var k of keys){
+          var blob=await idbGet("rec",k);
+          if(!blob)throw Error();
+          copy.voiceBackup[k]=await new Promise(function(resolve,reject){
+            var r=new FileReader();r.onload=function(){resolve(r.result);};r.onerror=reject;r.readAsDataURL(blob);
+          });
+        }
+      }catch(e){if(!confirm("Не удалось прочитать все записи. Скачать только профиль?"))return;delete copy.voiceBackup;}
+    }
+    downloadCopy(JSON.stringify(copy));
+  }
+  async function restoreVoices(voices){
+    var restored=0,keys=Object.keys(voices);
+    for(var k of keys){
+      try{
+        if(!/^\d{1,3}:\d{1,3}$/.test(k))continue;
+        if(await idbGet("rec",k))continue;
+        var match=/^data:(audio\/[^,]+);base64,([A-Za-z0-9+/=]+)$/.exec(voices[k]);
+        if(!match)continue;
+        var bytes=Uint8Array.from(atob(match[2]),function(c){return c.charCodeAt(0);});
+        var blob=new Blob([bytes],{type:match[1]});
+        if(await idbSet("rec",k,blob)){rec.urls[k]=URL.createObjectURL(blob);restored++;}
+      }catch(e){}
+    }
+    toast("Добавлено записей: "+restored+" из "+keys.length+". Существующие сохранены.");
+  }
+
+
   function act(a, el) {
+    if(a!=="undo")document.getElementById("toast").hidden=true;
     var n = +el.getAttribute("data-n"), i = +el.getAttribute("data-i"), s = n ? S(n) : null, bl, b, key;
     switch (a) {
+      case "moretools":view.more=view.more===n+":"+i?null:n+":"+i;break;
+
+      case "repeat-links":
+        view.quiz={qs:view.quiz.errors.slice(),i:0,shown:false,pick:null,score:0,missed:0};break;
+      case "quick-done":
+        var qr=view.reader;
+        state.mitems[today()]=state.mitems[today()]||{};
+        state.mitems[today()][itemKey(qr)]=1;
+        credit(qr);markDay();view.reader=null;afterChange();toast("Повтор отмечен");return;
+      case "undo":
+        if(undoState&&JSON.stringify(state)===undoAfter){
+          state=JSON.parse(undoState);view.ob=view.done=view.celebrate=view.openB=view.sheet=view.reader=view.focus=view.sura=null;
+          view.tab="today";if(!state.setup)view.ob=newOb();applyTheme();save();render();toast("Изменение отменено");saveView();
+        }else toast("Есть новые изменения. Предыдущая копия доступна в настройках.");
+        return;
+      case "file-save":exportProfile();return;
+      case "file-open":document.getElementById("copyfile").click();return;
+      case "old-copy":
+        var raw=localStorage.getItem(KEY+"."+el.dataset.v);
+        if(raw)restoreCopy(raw);else toast("Нет такой копии");return;
+      case "focus":
+        b=blocksOf(n)[i];var fa=b?b.s:1;
+        if(b&&!blockDone(n,b))while(fa<b.e&&isDone(n,fa))fa++;
+        view.focus={n:n,a:fa,mode:hifz(n)?2:0,y:window.scrollY};window.scrollTo(0,0);break;
+      case "exit-focus":var pos=view.focus.y;view.focus=null;render();window.scrollTo(0,pos);return;
+      case "fmode":view.focus.mode=+el.dataset.v;view.focus.show=false;break;
+      case "reveal":view.focus.show=true;break;
+      case "fnext":case "fprev":
+        view.focus.a=Math.min(count(view.focus.n),Math.max(1,view.focus.a+(a==="fnext"?1:-1)));view.focus.show=false;window.scrollTo(0,0);break;
+      case "links":view.links=el.dataset.v;view.quiz=buildQuiz();break;
+      case "minutes":view.minutes=+el.dataset.v;break;
+      case "daily":document.querySelector(".day .col:last-child .card").scrollIntoView({block:"start"});return;
+      case "due":case "early":
+        var target=a==="due"?dueReviews()[0]:state.reviews.slice().sort(function(x,y){return x.next.localeCompare(y.next);})[0];
+        if(target)view.reader={n:target.n,s:target.s,e:target.e,reviewId:target.id};break;
+      case "taf-read":
+        state.tafRead=true;var tf=view.tafsir,ts=S(tf.n);ts.tread=ts.tread||{};
+        for(var ta=tf.a;ta<=tf.b;ta++)ts.tread[ta]=true;
+        if(tafDone(tf.n,1,count(tf.n)))ts.tf=ts.tr=true;
+        view.tafsir=null;markDay();afterChange();toast("Тафсир прочитан · "+rng(tf.a,tf.b));return;
+      case "weak-add":var wa0=+el.dataset.a;addWeak(n,wa0,wa0,"manual");save();toast("Аят добавлен в слабые места");break;
+      case "audio-options":view.sound=!view.sound;renderPlayer();return;
+      case "next-block":state.usedNext=true;save();view.openB=n+":"+i;view.showLearned=true;view.edit=null;render();saveView();
+        var nxt=document.querySelector(".brow.open");if(nxt)nxt.scrollIntoView();return;
+
+
       case "home":
       case "tab":
         var nt = a === "home" ? "today" : el.getAttribute("data-tab");
@@ -3522,23 +3954,23 @@ window.HIFZ_ABOUT_MORE = {
         }); return;
       case "open": go(function () { if (view.sura !== n) { view.openB = null; view.scroll["s" + n] = 0; } view.sura = n; view.reader = null; view.sheet = null; view.done = null; view.confirm = null; view.edit = null; view.rangeEdit = false; }); return;
       case "open-block": go(function () { view.sura = n; view.openB = n + ":" + i; view.edit = null; view.rangeEdit = false; }, true); return;
-      case "toggle-block": key = n + ":" + i; view.openB = view.openB === key ? null : key; view.edit = null; saveView(); break;
-      case "edit-block": key = n + ":" + i; view.edit = view.edit === key ? null : key; break;
+      case "toggle-block": if(i>0){state.usedNext=true;save();}key = n + ":" + i; view.openB = view.openB === key ? null : key; view.edit = null; saveView(); break;
+      case "edit-block": view.more=n+":"+i;key = n + ":" + i; view.edit = view.edit === key ? null : key; break;
       case "back": go(function () { view.sura = null; view.lastSura = null; view.tab = "suras"; }); return;
       case "filter": view.filter = el.getAttribute("data-f"); break;
       case "jtoggle": var jj = el.getAttribute("data-j"); view.jopen[jj] = !view.jopen[jj]; break;
       case "pillar":
-        var k = el.getAttribute("data-k");
-        if (k === "hz") {
+        if(el.dataset.k==="tf"){openTafsir(n,1,count(n),true);return;} var k = el.getAttribute("data-k");
+        if (k === "hz") { if(!guard(n,1,count(n),!hifz(n),true))return;
           if (hifz(n)) { setDone(n, 1, count(n), false); state.reviews = state.reviews.filter(function (r) { return r.n !== n; }); s.range = null; s.blocks = null; }
-          else { setDone(n, 1, count(n), true); s.range = [1, count(n)]; s.blocks = null; afterProgress(n, true); markDay(); }
+          else { setDone(n, 1, count(n), true); s.range = [1, count(n)]; s.blocks = null; afterProgress(n, true); markDay();state.newD=today(); }
         } else { s[k] = !s[k]; if (s[k] && full(n)) toast("Сура «" + SURAS[n - 1].ru + "» заучена полностью"); }
         afterChange(); return;
       case "block-toggle":
         b = blocksOf(n)[i];
         var on = !blockDone(n, b);
-        setDone(n, b.s, b.e, on);
-        if (on) { toast("Блок " + rng(b.s, b.e) + " выучен"); markDay(); state.newD = today(); afterProgress(n); }
+        if(!guard(n,b.s,b.e,on))return; setDone(n, b.s, b.e, on);
+        if (on) { toast("Блок " + rng(b.s, b.e) + " выучен"); view.showLearned=true;markDay(); state.newD = today(); afterProgress(n,false,b.s); }
         afterChange(); return;
       case "range-edit": var r0 = range(n); view.split = { a: r0[0], b: r0[1], m: "auto", k: Math.max(1, Math.min(10, (blocksOf(n)[0] || { s: 1, e: 5 }).e - (blocksOf(n)[0] || { s: 1 }).s + 1)) }; view.rangeEdit = true; break;
       case "cancel-split": view.rangeEdit = false; view.split = null; break;
@@ -3561,7 +3993,9 @@ window.HIFZ_ABOUT_MORE = {
         save(); break;
       case "keep-open": view.keepOpen[n] = !view.keepOpen[n]; break;
       case "mz-now":
-        mzPending().forEach(function (pp) { mzAdd(pp.n, pp.s, pp.e); }); save(); toast("Добавлено в манзиль"); break;
+        var waiting=mzPending(),size=waiting.reduce(function(v,r){return v+r.e-r.s+1;},0);
+        if(size>1&&!confirm("Добавить в манзиль "+ayahsW(size)+"?"))return;
+        snapshot();waiting.forEach(function (pp) { mzAdd(pp.n, pp.s, pp.e); }); save(); toast("Добавлено в манзиль"); break;
       case "goto-ayah":
         var ga = document.getElementById("ay-" + n + "-" + el.getAttribute("data-a"));
         if (ga) { var topH = document.querySelector(".top").offsetHeight || 0; window.scrollTo(0, ga.getBoundingClientRect().top + window.scrollY - (getComputedStyle(document.querySelector(".top")).position === "sticky" ? topH : 0) - 60); ga.classList.remove("flash"); void ga.offsetWidth; ga.classList.add("flash"); }
@@ -3570,7 +4004,7 @@ window.HIFZ_ABOUT_MORE = {
       case "know-range":
         var ka = view.split ? view.split.a : range(n)[0], kb = view.split ? view.split.b : range(n)[1], c0 = count(n);
         ka = Math.max(1, Math.min(c0, ka | 0)); kb = Math.max(ka, Math.min(c0, kb | 0));
-        setDone(n, ka, kb, true); mzAdd(n, ka, kb); s.range = null; s.blocks = null; range(n); blocksOf(n);
+        if(!guard(n,ka,kb,true))return; setDone(n, ka, kb, true); mzAdd(n, ka, kb); s.range = null; s.blocks = null; range(n); blocksOf(n);
         view.rangeEdit = false; view.split = null; toast("Аяты " + rng(ka, kb) + " отмечены выученными");
         if (hifz(n)) afterProgress(n, true);
         afterChange(); return;
@@ -3583,14 +4017,14 @@ window.HIFZ_ABOUT_MORE = {
       case "check-mode": key = n + ":" + i; view.check[key] = !view.check[key]; b = blocksOf(n)[i]; for (var ca = b.s; ca <= b.e; ca++) delete view.wordRev[n + ":" + ca]; break;
       case "check-reset": b = blocksOf(n)[i]; for (var cr = b.s; cr <= b.e; cr++) delete view.wordRev[n + ":" + cr]; break;
       case "check-all": b = blocksOf(n)[i]; for (var cl = b.s; cl <= b.e; cl++) view.wordRev[n + ":" + cl] = 9999; break;
-      case "word-next": var wk = n + ":" + el.getAttribute("data-a"); view.wordRev[wk] = (view.wordRev[wk] || 0) + 1; break;
-      case "word-all": view.wordRev[n + ":" + el.getAttribute("data-a")] = 9999; break;
+      case "word-next": state.usedCheck=true;save();var wk = n + ":" + el.getAttribute("data-a"); view.wordRev[wk] = (view.wordRev[wk] || 0) + 1; break;
+      case "word-all": state.usedCheck=true;save();view.wordRev[n + ":" + el.getAttribute("data-a")] = 9999; break;
       case "hint-mode": key = n + ":" + i; view.hint[key] = !view.hint[key]; break;
       case "hide-mode": key = n + ":" + i; view.hide[key] = ((view.hide[key] || 0) + 1) % HIDE.length; break;
       case "ayah-toggle":
         var aa = +el.getAttribute("data-a"), was = isDone(n, aa);
-        setDone(n, aa, aa, !was);
-        if (!was) { markDay(); state.newD = today(); afterProgress(n); }
+        snapshot();state.usedAy=true; setDone(n, aa, aa, !was);
+        if (!was) { view.showLearned=true;markDay(); state.newD = today(); afterProgress(n,false,aa); }
         afterChange(); return;
       case "split":
         bl = blocksOf(n); b = bl[i]; var mid = Math.floor((b.s + b.e + 1) / 2);
@@ -3609,7 +4043,7 @@ window.HIFZ_ABOUT_MORE = {
       case "rec": startRec(n, +el.getAttribute("data-a")); return;
       case "rec-stop": stopRec(); return;
       case "rec-cmp": compareRec(n, +el.getAttribute("data-a")); return;
-      case "read": view.reader = { n: n, s: +el.getAttribute("data-a"), e: +el.getAttribute("data-b") }; break;
+      case "read": view.reader = {quick:!!el.dataset.quick,reviewId:el.dataset.review, n: n, s: +el.getAttribute("data-a"), e: +el.getAttribute("data-b") }; break;
       case "read-hit": var ha = +el.getAttribute("data-a"); view.reader = { n: n, s: Math.max(1, ha - 1), e: Math.min(count(n), ha + 1), hl: ha }; break;
       case "tafsir": openTafsir(n, +el.getAttribute("data-a"), +el.getAttribute("data-b") || 0); return;
       case "tafsir-step":
@@ -3629,15 +4063,21 @@ window.HIFZ_ABOUT_MORE = {
         sn.note = (sn.note ? sn.note.replace(/\s+$/, "") + "\n\n" : "") + "— " + sel.text + " (Ибн Касир, " + tn + ":" + sel.a + ")";
         try { window.getSelection().removeAllRanges(); } catch (e) { /* ignore */ }
         save(); toast("Добавлено в конспект суры"); renderOverlay(); return;
-      case "rev": review(el.getAttribute("data-id"), el.getAttribute("data-g")); return;
+      case "rev": view.reader=null;snapshot(); review(el.getAttribute("data-id"), el.getAttribute("data-g")); return;
       case "weak-done": var wid = el.getAttribute("data-id"); state.weak = state.weak.filter(function (w) { return w.id !== wid; }); save(); toast("Отмечено как исправленное"); break;
       case "manzil":
+        var pp=manzilParts()[cycleInfo(el.dataset.d).idx],nn=pp?pp.items.reduce(function(sum,it){return sum+(itemDone(el.dataset.d,it)&&!state.manzil[el.dataset.d]?0:it.e-it.s+1);},0):0;
+        if(nn>1&&!confirm("Изменить отметку манзиля за "+nice(el.dataset.d)+" ("+ayahsW(nn)+")?"))return;
+        snapshot();
         var dd = el.getAttribute("data-d");
         if (state.manzil[dd]) { delete state.manzil[dd]; delete state.mitems[dd]; }
         else { state.manzil[dd] = true; if (state.carry[dd]) state.manzil[state.carry[dd]] = true; markDay(); toast("Отмечено"); }
         afterChange(); return;
       case "m-item":
         var md = el.getAttribute("data-d"), mk = el.getAttribute("data-k"), mp = manzilParts(), mpart = mp[cycleInfo(md).idx];
+        var span0=mk.split(/[:-]/).map(Number),amt=span0[2]-span0[1]+1;
+        if(amt>1&&!confirm("Изменить отметку манзиля ("+ayahsW(amt)+")?"))return;
+        snapshot();
         state.mitems[md] = state.mitems[md] || {};
         if (itemDone(md, { n: +mk.split(":")[0], s: +mk.split(":")[1].split("-")[0], e: +mk.split("-")[1] })) {
           if (state.manzil[md] && mpart) { mpart.items.forEach(function (it) { state.mitems[md][itemKey(it)] = 1; }); delete state.manzil[md]; }
@@ -3680,6 +4120,7 @@ window.HIFZ_ABOUT_MORE = {
         render();
         var cb = document.querySelector(".day .brow.open");
         if (cb) { var offC = getComputedStyle(document.querySelector(".top")).position === "sticky" ? document.querySelector(".top").offsetHeight : 0; window.scrollTo(0, cb.getBoundingClientRect().top + window.scrollY - offC - 12); }
+        if(cb){var first=cb.querySelector(".ay-n:not(.on)");if(first&&first!==cb.querySelector(".ay-n"))first.closest(".ayah").scrollIntoView({block:"center"});}
         saveView(); return;
       case "start":
         var sb = blocksOf(n), six = 0;
@@ -3693,12 +4134,12 @@ window.HIFZ_ABOUT_MORE = {
       case "quiz-ans":
         var z = view.quiz, q = z.qs[z.i];
         if (el.getAttribute("data-ok") === "1") z.score++;
-        else { z.missed++; var wa = q.t === "ayah" ? q.a + 1 : blocksOf(q.n)[q.i + 1].s; addWeak(q.n, wa, wa, "quiz"); }
+        else { z.missed++;recordMiss(q); var wa = q.t === "ayah" ? q.a + 1 : blocksOf(q.n)[q.i + 1].s; addWeak(q.n, wa, wa, "quiz");save(); }
         z.i++; z.shown = false; if (z.i >= z.qs.length) { markDay(); save(); }
         break;
       case "quiz-opt":
         var zz = view.quiz, qo = zz.qs[zz.i], v = +el.getAttribute("data-v");
-        zz.pick = v; if (v === qo.n + 1) zz.score++; else zz.missed++;
+        zz.pick = v; if (v === qo.n + 1) zz.score++; else {zz.missed++;recordMiss(qo);addWeak(qo.n+1,1,1,"quiz");save();}
         break;
       case "quiz-next": view.quiz.i++; view.quiz.pick = null; if (view.quiz.i >= view.quiz.qs.length) { markDay(); save(); } break;
       case "lesson-new":
@@ -3737,14 +4178,14 @@ window.HIFZ_ABOUT_MORE = {
       case "anchor": state.anchor = today(); state.mshift = 0; save(); break;
       case "ask": view.confirm = el.getAttribute("data-what"); break;
       case "cancel": view.confirm = null; break;
-      case "reset-sura": delete state.suras[n]; state.reviews = state.reviews.filter(function (r) { return r.n !== n; }); if (state.current === n) state.current = null; view.confirm = null; save(); toast("Прогресс суры сброшен"); break;
-      case "reset-all": stopAudio(true); state = blank(); view.tab = "today"; view.sura = null; view.confirm = null; view.ob = newOb(); applyTheme(); save(); break;
+      case "reset-sura": if(!guard(n,1,count(n),false,true))return; removed(n,1,count(n)); delete state.suras[n];if(state.pin===n)state.pin=null; state.reviews = state.reviews.filter(function (r) { return r.n !== n; }); if (state.current === n) state.current = null; view.confirm = null; save(); toast("Прогресс суры сброшен"); break;
+      case "reset-all": if(!confirm("Сбросить профиль и все отметки ("+ayahsW(stats().ayahs)+")?"))return;snapshot();stopAudio(true); state = blank(); view.tab = "today"; view.sura = null; view.confirm = null; view.ob = newOb(); applyTheme(); save(); break;
       case "rerun": view.ob = newOb(); break;
       case "copy": copyText(document.getElementById("bk").value, document.getElementById("bk")); return;
       case "import":
-        try { var obj = migrate(JSON.parse(document.getElementById("bk").value)); if (!obj) throw new Error("bad"); state = obj; applyTheme(); save(); toast("Прогресс загружен"); }
-        catch (e) { toast("В поле должен быть текст резервной копии"); return; }
-        break;
+        restoreCopy(document.getElementById("bk").value);return;
+
+
       case "ob-seg":
         var sa = +el.getAttribute("data-a"), sb = +el.getAttribute("data-b");
         if (obCovered(n, sa, sb) === sb - sa + 1) obSubtract(n, sa, sb); else obSet(n, obRanges(n).concat([[sa, sb]]));
@@ -3770,12 +4211,16 @@ window.HIFZ_ABOUT_MORE = {
       case "ob-finish":
         obRead();
         var o = view.ob;
+        var added=0;
+        obPicked().forEach(function(m){obRanges(m).forEach(function(r){added+=r[1]-r[0]+1-doneCount(m,r[0],r[1]);});});
+        if(added>1&&!confirm("Добавить в выученное "+ayahsW(added)+"?"))return;
+        if(state.setup||added)snapshot();
         obPicked().forEach(function (m) {
           var p = o.picks[m], sm = S(m);
-          if (p === true) { setDone(m, 1, count(m), true); sm.tr = o.tr; sm.tf = o.tf; sm.range = [1, count(m)]; }
+          if (p === true) { setDone(m, 1, count(m), true); sm.tr = sm.tr || o.tf; sm.tf = sm.tf || o.tf; sm.range = [1, count(m)]; }
           else { p.forEach(function (rr) { setDone(m, rr[0], rr[1], true); }); sm.range = null; sm.blocks = null; }
         });
-        state.current = suggestNext(); state.pin = null; state.setup = true; state.anchor = today(); state.started = today(); state.mshift = 0; state.mz = null; view.ob = null; view.tab = "today";
+        state.current = suggestNext(); state.pin = null; state.setup = true; state.anchor = today(); state.started = state.started||today(); state.mshift = 0; state.mz = null; view.ob = null; view.tab = "today";
         if (state.current) { range(state.current); blocksOf(state.current); }
         checkMiles(true); save(); toast("План готов");
         break;
@@ -3858,7 +4303,7 @@ window.HIFZ_ABOUT_MORE = {
     if (el.classList.contains("bname")) { var n = +el.getAttribute("data-n"); blocksOf(n)[+el.getAttribute("data-i")].name = el.value; S(n).bsrc = "custom"; save(); return; }
     if (el.classList.contains("banchor")) { var an = S(+el.getAttribute("data-n")), as = el.getAttribute("data-s"); if (el.value.trim()) an.anchors[as] = el.value.trim(); else delete an.anchors[as]; save(); return; }
     if (el.type === "range" && k) {
-      state.set[k] = +el.value; document.getElementById("out-" + k).textContent = FMT[k](el.value);
+      state.set[k] = +el.value; if(player.on&&k==="ayahRep")player.reps=+el.value; el.parentNode.querySelector("output").textContent = FMT[k](el.value);
       if (k === "arSize" || k === "ruSize") applyTheme();
       if (k === "speed" && player.on) player.audio.playbackRate = state.set.speed;
       save(); return;
