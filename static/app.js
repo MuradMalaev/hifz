@@ -1,4 +1,5 @@
 
+
 /* Хифз — трекер заучивания и повторения Корана.
  * Хранение: через server.py — файл data/progress.json; иначе — браузер (localStorage + IndexedDB).
  * Код без новейшего синтаксиса, чтобы работать и в не самых свежих браузерах.
@@ -19,8 +20,8 @@
   var NORMS = [[0.25, "¼ страницы"], [0.5, "½ страницы"], [1, "1 страница"]];
   var SIZES = [["short", "Короче"], ["std", "Стандартно"], ["long", "Длиннее"]];
   var GRADES = [["easy", "Легко"], ["hard", "С запинками"], ["forgot", "Забыл"]];
-  var LESSON_GRADES = [["great", "Отлично"], ["good", "Хорошо"], ["repeat", "Повторить"]]; // старые записи журнала
-  var MARKS = [[5, "отлично"], [4, "хорошо"], [3, "удовл."], [2, "плохо"]];
+
+
   var HIDE = [0, 5, 3, 2, 1], HIDE_LABEL = ["", "⅕", "⅓", "½", "всё"];
   var PARTIAL_MIN = 20;
   var STOPS = /[ۖ-ۭ]/g;
@@ -67,7 +68,7 @@
   /* заученность — строка из 0/1 по аятам */
   function doneStr(n) { var s = S(n), c = count(n); if (s.done.length !== c) s.done = (s.done + new Array(c + 1).join("0")).slice(0, c); return s.done; }
   function isDone(n, a) { var s = state.suras[n]; return !!(s && s.done && s.done.charAt(a - 1) === "1"); }
-  function setDone(n, a, b, v) { if(state.setup&&!view.ob)dayStart();var d = doneStr(n).split(""); for (var i = a; i <= b; i++) d[i - 1] = v ? "1" : "0"; S(n).done = d.join(""); if (!v) removed(n,a,b); if (v && !S(n).startD) S(n).startD = today(); }
+  function setDone(n, a, b, v) { if(state.setup&&!view.ob){dayStart();trackNew(n,a,b,v);}var d = doneStr(n).split(""); for (var i = a; i <= b; i++) d[i - 1] = v ? "1" : "0"; S(n).done = d.join(""); if (!v) removed(n,a,b); if (v && !S(n).startD) S(n).startD = today(); }
   function doneCount(n, a, b) { var c = 0; a = a || 1; b = b || count(n); for (var i = a; i <= b; i++) if (isDone(n, i)) c++; return c; }
   function hifz(n) { var s = state.suras[n]; return !!(s && s.done && s.done.length === count(n) && s.done.indexOf("0") === -1); }
   function full(n) { var s = state.suras[n]; return !!(s && s.tr && s.tf && hifz(n)); }
@@ -186,13 +187,13 @@
     var local = migrate(old);
     var done = function (st) {
       state = st || blank();
-      if(st && st.setup && !st.release13){
-        try{if(!localStorage.getItem(KEY+".before13"))localStorage.setItem(KEY+".before13",JSON.stringify(st));}catch(e){storageError();}
-        st.release13=true;
+      if(st && st.setup && !st.release14){
+        try{if(!localStorage.getItem(KEY+".before14"))localStorage.setItem(KEY+".before14",JSON.stringify(st));}catch(e){storageError();}
+        st.release14=true;
       }
       cleanReviews();
       applyTheme();
-      if (!state.setup) view.ob = newOb(); else { checkMiles(true); recordHist(); restoreView(); save(); }
+      if (!state.setup) view.ob = newOb(); else { checkMiles(true); recordHist(); restoreView();offerCold(); save(); }
       render();
       if (state.setup) window.scrollTo(0, view.scroll[viewKey()] || 0);
       loadRecs();
@@ -279,7 +280,7 @@
   function review(id, g) {
     var r = state.reviews.filter(function (x) { return x.id === id; })[0];
     if (!r) return;
-    var iv = intervals();
+    signal(r.n,r.s,r.e,g);var iv = intervals();
     if (g === "easy") r.stage += 2;
     else if (g === "forgot") { r.stage = 0; addWeak(r.n, r.s, r.e, "forgot"); }
     else r.stage = Math.min(r.stage, iv.length - 1);
@@ -293,10 +294,10 @@
   function rLabel(r) { return SURAS[r.n - 1].ru + (r.s === 1 && r.e === count(r.n) ? "" : " · " + rng(r.s, r.e)); }
 
   /* ---------------- слабые места ---------------- */
-  var WEAK_SRC = { manual:"отмечено вручную", forgot: "забыто при повторе", ustaz: "замечание устаза", quiz: "самопроверка" };
+  var WEAK_SRC = { manual:"отмечено вручную", forgot: "забыто при повторе", auto:"по итогам проверок", ustaz:"ранее отмечено", quiz: "самопроверка" };
   function addWeak(n, s, e, src, note) {
     var id = n + ":" + s + "-" + e, ex = state.weak.filter(function (w) { return w.id === id; })[0];
-    if (ex) { ex.d = today(); ex.src = src; if (note) ex.note = note; return; }
+    if (ex) { ex.d = today(); if(ex.src!=="manual"||src==="manual")ex.src = src; if (note) ex.note = note; return; }
     state.weak.unshift({ id: id, n: n, s: s, e: e, src: src, note: note || "", d: today() });
   }
 
@@ -532,8 +533,8 @@
     var au = player.audio;
     if (!au) { au = new Audio(); au.preload = "auto"; }
     player = { on: true, paused: false, n: n, list: list, i: 0, rep: 1, round: 1, audio: au, pre: player.pre || null, timer: null, watch: null, err: "", loading: true,
-      reps: Math.max(1, state.set.ayahRep), rounds: single ? 1 : Math.max(1, state.set.blockRep) };
-    setupMediaSession();
+      reps: arguments[4]?1:Math.max(1, state.set.ayahRep), rounds: single ? 1 : Math.max(1, state.set.blockRep) };
+    player.finished=arguments[4];setupMediaSession();
     playCurrent(0);
     renderPlayer();
   }
@@ -547,7 +548,7 @@
       if (attempt === 0) { playCurrent(1); return; }
       if (attempt === 1 && r.alt) { playCurrent(2); return; }
       player.err = "Аудио не загрузилось. Проверьте интернет или выберите другого чтеца.";
-      player.paused = true; player.loading = false; renderPlayer();
+      player.paused = true; player.loading = false; renderPlayer();if(view.lab)renderOverlay();
     };
     au.onended = onEnded;
     au.onerror = fail;
@@ -581,7 +582,7 @@
     if (player.rep < player.reps) player.rep++;
     else if (!last) { player.rep = 1; player.i++; if (!state.set.listen) wait = 350; }
     else if (player.round < player.rounds) { player.rep = 1; player.i = 0; player.round++; }
-    else { stopAudio(); toast("Повтор завершён"); return; }
+    else { var cb=player.finished;stopAudio();if(cb){cb();return;} toast("Повтор завершён"); return; }
     renderPlayer();
     player.timer = setTimeout(function () { if (player.on && !player.paused) playCurrent(0); }, wait);
   }
@@ -876,7 +877,7 @@
   function stepChips(n) {
     var s = S(n), c = count(n), d = doneCount(n);
     function chip(key, label, on, icon, extra, hold) {
-      return '<button class="step' + (on ? " on" : "") + '" data-act="pillar" data-k="' + key + '" data-n="' + n + '" aria-pressed="' + on + '"' + (hold ? ' data-hold="tafsir-all" title="Удерживайте — тафсир всей суры"' : "") + '><i>' + icon + (on ? '<em class="ok">' + ICON.check + "</em>" : "") + "</i><span>" + label + (extra ? "<small>" + extra + "</small>" : "") + "</span></button>";
+      return '<button class="step' + (on ? " on" : "") + '" data-act="pillar" data-k="' + key + '" data-n="' + n + '" aria-pressed="' + on + '"' + (hold ? ' data-hold="tafsir-all" title="Удерживайте — тафсир всей суры"' : "") + '><i>' + icon + (on && key!=="tf" ? '<em class="ok">' + ICON.check + "</em>" : "") + "</i><span>" + label + (extra ? "<small>" + extra + "</small>" : "") + "</span></button>";
     }
     return '<div class="steps">' + chip("tf", "Тафсир", s.tf && s.tr, ICON.scroll, tafLabel(n), false) + chip("hz", "Хифз", hifz(n), ICON.star8, hifz(n) ? "" : d + "/" + c) + "</div>";
   }
@@ -919,34 +920,17 @@
   function renderToday() {
     var t = today(), st = stats(), wd = weekday(t), set = state.set, sk = streak();
     var notes = [];
-    if (set.ustaz.indexOf(wd) !== -1) notes.push("урок с устазом");
-    if (isRest(t)) notes.push("без нового урока");
+
+
     var h = '<section class="hero"><div class="hero-in"><span class="eyebrow">' + DAYS_FULL[wd] + ", " + esc(nice(t)) + (notes.length ? " · " + notes.join(" · ") : "") + "</span>" +
       '<p class="hero-q">«И Мы, несомненно, облегчили Коран для поминания. Есть ли же тот, кто помянет?» <span>(54:17)</span></p></div>' +
       '</section>';
     h += '<div class="day"><div class="col">';
     h += '<section class="card pcard"><div class="pc-top"><button class="pring" data-act="sheet" data-v="progress" aria-label="Прогресс: ' + percent(st.pct) + ' Корана">' + ringHtml(st.pct) + "</button>" +
       '<div class="pinfo"><b>Мой прогресс</b><span>≈ ' + (st.pages < 10 ? pageText(st.pages) : Math.round(st.pages)) + " из 604 стр.</span><span>" + st.hifz + " " + plural(st.hifz, "сура", "суры", "сур") + " наизусть" + (sk > 1 ? " · " + sk + " " + plural(sk, "день", "дня", "дней") + " подряд" : "") + "</span></div></div>" +
-      planHtml() + "</section>";
-    h += (set.ustaz.indexOf(wd) !== -1 ? (state.journal.some(function (j) { return j.d === t; }) ? "" : ustazNote()) : set.ustaz.length ? "" : hwNote()) + sabakCard() + '</div><div class="col">' + manzilCard() + "</div></div>";
+      mainAction() + "</section>";
+    h += sabakCard() + '</div><div class="col">' + manzilCard() + "</div></div>";
     return h;
-  }
-
-  function ustazNote() {
-    var hj = lastHw();
-    if (hj && hj.d < today()) {
-      return '<div class="note-ustaz lesson"><b>Сегодня урок с устазом</b>' + hwBody(hj.hw) +
-        '<button class="btn sm primary" data-act="lesson-new">Записать урок</button></div>';
-    }
-    var n = state.current, due = dueReviews(), items = [];
-    if (n) {
-      var learned = blocksOf(n).filter(function (b) { return blockDone(n, b); });
-      items.push("«" + SURAS[n - 1].ru + "»" + (learned.length ? ": аяты " + learned.map(function (b) { return rng(b.s, b.e); }).join(", ") : ""));
-    }
-    due.forEach(function (r) { items.push(rLabel(r)); });
-    var done = state.journal.some(function (j) { return j.d === today(); });
-    return '<div class="note-ustaz"><div><b>Сегодня урок с устазом.</b> Подготовьте: ' + (items.length ? esc(items.join("; ")) : "выученное за неделю") + ".</div>" +
-      '<button class="btn sm ' + (done ? "" : "primary") + '" data-act="lesson-new">' + (done ? "Ещё запись" : "Записать урок") + "</button></div>";
   }
 
   function suraBar(n, lesson) {
@@ -1151,8 +1135,9 @@
     var peek = hidden ? '<span class="peekbtns"><button class="wbtn" data-act="word-next" data-n="' + n + '" data-a="' + a + '" aria-label="Открыть следующее слово аята ' + a + '">+ слово</button><button class="wbtn" data-act="word-all" data-n="' + n + '" data-a="' + a + '" aria-label="Открыть аят ' + a + '">аят</button></span>' : "";
     return '<div class="ayah' + (opts.hl === a ? " hl" : "") + (hidden ? " closed" : "") + '" id="ay-' + n + "-" + a + '">' + arHtml +
       (hidden ? "" : '<div class="t">' + esc(r[1]) + "</div>") +
+      (hidden||opts.check?"":similarLink(n,a))+
       '<div class="ay-tools"><button class="ay-n' + (dn ? " on" : "") + '" data-act="ayah-toggle" data-n="' + n + '" data-a="' + a + '" aria-pressed="' + dn + '" aria-label="Аят ' + a + (dn ? ": выучен" : ": отметить выученным") + '">' + (dn ? ICON.check : "") + a + "</button>" + peek +
-      (recOn?"":'<details class="aymenu"><summary aria-label="Меню аята">⋯</summary><div><button class="tool" data-act="weak-add" data-n="'+n+'" data-a="'+a+'">Слабое место</button>')+
+      (recOn?"":'<details class="aymenu"><summary aria-label="Меню аята">⋯</summary><div>'+mini("memo","Ассоциация",n,a)+'<button class="tool" data-act="weak-add" data-n="'+n+'" data-a="'+a+'">Слабое место</button>')+
       '<button class="icon sm' + (recOn ? " rec" : "") + '" data-act="' + (recOn ? "rec-stop" : "rec") + '" data-n="' + n + '" data-a="' + a + '" aria-label="' + (recOn ? "Остановить запись" : "Записать своё чтение") + '">' + (recOn ? ICON.stop : ICON.mic+" Запись") + "</button>" +
       (rec.urls[key] && !recOn ? '<button class="icon sm" data-act="rec-cmp" data-n="' + n + '" data-a="' + a + '" aria-label="Сравнить с чтецом">' + ICON.cmp+" Сравнить" + "</button>" : "") + (recOn?"":"</div></details>") +
       '<button class="icon sm" data-act="play" data-n="' + n + '" data-a="' + a + '" data-b="' + a + '" aria-label="Слушать аят ' + a + '">' + ICON.play + '</button><button class="icon sm" data-act="tafsir" data-n="' + n + '" data-a="' + a + '" aria-label="Тафсир аята ' + a + '">' + ICON.book + "</button></div></div>";
@@ -1171,6 +1156,7 @@
     if (state.current !== n && !hifz(n)) h += '<button class="btn primary wide big" data-act="set-current" data-n="' + n + '">' + ICON.play + " Учить эту суру</button>";
     else if (!hifz(n)) h += '<button class="btn primary wide big" data-act="start" data-n="' + n + '">' + ICON.play + " " + (d ? "Продолжить" : "Начать") + "</button>";
     else h += '<button class="btn primary wide big" data-act="play" data-n="' + n + '" data-a="1" data-b="' + c + '">' + ICON.play + " Слушать суру</button>";
+    if(hifz(n))h+=mini("exam","Сдать суру",n);
     h += aboutHtml(n);
 
     var plain = !!view.plain[n];
@@ -1193,9 +1179,9 @@
         return '<div class="rev"><div><b>Аяты ' + rng(q.s, q.e) + '</b><span class="muted small">следующий — ' + esc(nice(q.next)) + '</span><div class="dots">' + dots + "</div></div>" + (q.next <= today() ? gradeBtns(q.id) : "") + "</div>";
       }).join("") + "</section>";
     }
-    var lessons = state.journal.filter(function (j) { return jItems(j).some(function (x) { return x.n === n; }); });
+
     h += '<section class="card"><div class="card-title"><h2>Конспект</h2><button class="link" data-act="tafsir" data-n="' + n + '" data-a="' + r[0] + '">тафсир Ибн Касира</button></div><textarea class="note" id="note-' + n + '" data-n="' + n + '" placeholder="О чём сура, главные мысли тафсира…">' + esc(s.note) + "</textarea>" +
-      (lessons.length ? '<div class="jlist">' + lessons.slice(0, 5).map(lessonRow).join("") + "</div>" : "") + "</section>";
+      "</section>";
     h += '<div class="foot-links">' + (view.confirm === "sura" + n ? '<span class="warn-t">Сбросить прогресс суры?</span><button class="link warn" data-act="reset-sura" data-n="' + n + '">да, сбросить</button><button class="link" data-act="cancel">отмена</button>'
       : '<button class="link muted" data-act="ask" data-what="sura' + n + '">Сбросить прогресс суры</button>') + "</div>";
     return h + "</div>";
@@ -1250,16 +1236,15 @@
       var chk = view.check[key], hint = view.hint[key], lvl = view.hide[key] || 0, edit = view.edit === key;
       h += '<div class="bbody"><div class="btools">' +
         '<button class="tool" data-act="play-block" data-n="' + n + '" data-i="' + i + '">' + ICON.play + " Слушать</button>" +
-        '<button class="tool" data-act="tafsir" data-n="' + n + '" data-a="' + b.s + '" data-b="' + b.e + '">Тафсир'+(tafDone(n,b.s,b.e)?" ✓":"")+'</button>'+
+        '<button class="tool '+(tafDone(n,b.s,b.e)?"read14":"")+'" aria-pressed="'+tafDone(n,b.s,b.e)+'" data-act="tafsir" data-n="'+n+'" data-a="'+b.s+'" data-b="'+b.e+'">Тафсир</button>'+
         '<button class="tool morebtn" data-act="moretools" data-n="'+n+'" data-i="'+i+'" aria-label="Инструменты блока" aria-expanded="'+(view.more===key)+'">⋯</button></div>';
-      if(view.more===key)h+='<div class="moregrid"><button class="tool" data-act="focus" data-n="'+n+'" data-i="'+i+'">Фокус</button>'+
+      h+=joinPrompt(n,i);
+      if(view.more===key)h+='<div class="moregrid">'+blockExtras(n,i)+' <button class="tool" data-act="focus" data-n="'+n+'" data-i="'+i+'">Фокус</button>'+
         '<button class="tool" data-act="check-mode" data-n="' + n + '" data-i="' + i + '" aria-pressed="' + !!chk + '">Проверка</button>' +
         '<button class="tool" data-act="hide-mode" data-n="' + n + '" data-i="' + i + '" aria-pressed="' + !!lvl + '">Скрытие' + (lvl ? " " + HIDE_LABEL[lvl] : "") + "</button>" +
         '<button class="tool" data-act="hint-mode" data-n="' + n + '" data-i="' + i + '" aria-pressed="' + !!hint + '">Первые буквы</button>' +
       '<button class="link" data-act="edit-block" data-n="' + n + '" data-i="' + i + '">' + (edit ? "готово" : "изменить блок") + "</button>" +
         (swActive() ? (view.dl[key] ? '<span class="muted small">' + ICON.check + " аудио без интернета</span>" : '<button class="link" data-act="dl-block" data-n="' + n + '" data-i="' + i + '">скачать аудио</button>') : "") + "</div>";
-
-
 
       if (b.e > b.s) {
         var anc = [];
@@ -1299,6 +1284,7 @@
       chips("manzilMode", [["volume", "По объёму"], ["hizb", "По хизбам"]], state.set.manzilMode) + "</div>";
     var due = dueReviews();
     h += '<button class="train-btn" data-act="train"><span class="ti">' + ICON.shuffle + '</span><span class="tt"><b>Тренировка</b><span>Случайный аят · связки · быстрое занятие</span></span>' + ICON.chev + "</button>";
+    h+=mini("prayers","Для намаза · "+niceShort(today()));
     h += '<section class="card fresh"><div class="card-title"><h2>Свежее</h2></div>' +
       '<p class="muted small">Недавно выученное · через ' + intervals().join(", ") + " дн.</p>" +
       (due.length ? freshList(due) : nextFresh() || '<p class="muted small">Свежих повторов нет.</p>') + weakLine() + "</section>";
@@ -1354,21 +1340,10 @@
       '<div class="field"><label>Размер блока</label>' + chips("blockSize", SIZES, s.blockSize) + '<span class="muted small">Для сур с тематическим делением блоки задаются темами.</span></div>' +
       '<div class="field"><label>Направление</label>' + chips("direction", [["end", "С конца Корана"], ["start", "С начала"]], s.direction) + "</div>" +
       '<div class="field"><label for="st-iv">Интервалы для свежевыученного, дни</label><div class="inline"><input type="text" id="st-iv" value="' + intervals().join(", ") + '"><button class="btn sm" data-act="save-iv">Сохранить</button></div><span class="muted small">Свежее повторяется в манзиле по этим интервалам. «Легко» перескакивает ступень, «С запинками» повторяет интервал, «Забыл» — завтра.</span></div></section>';
-    h += '<section class="card"><h2>Расписание</h2>' +
-      '<div class="field"><label>Уроки с устазом</label>' + chips("ustaz", DAY_CHIPS, s.ustaz, true) + "</div>" +
-      '<button class="weak-line" data-act="sheet" data-v="journal"><span>Журнал уроков</span><b>' + state.journal.length + "</b>" + ICON.chev + "</button>" +
-      '<div class="field"><label>Без нового урока</label>' + chips("rest", DAY_CHIPS, s.rest, true) + "</div>" +
-      '<div class="field"><label>Круг манзиля</label>' + chips("cycle", [[7, "7 дней"], [10, "10 дней"], [14, "14 дней"]], s.cycle) + "</div>" +
-      '<div class="field"><label>Деление манзиля</label>' + chips("manzilMode", [["volume", "По объёму"], ["hizb", "По хизбам"]], s.manzilMode) + '<span class="muted small">«По хизбам» — дни начинаются и заканчиваются на метках четвертей хизба (۞), привычных хафизам.</span></div>' +
-      (s.cycle === 7 ? '<div class="field"><label>Неделя начинается с</label>' + chips("weekStart", [[0, "Пн"], [5, "Сб"], [6, "Вс"]], s.weekStart) + "</div>"
-        : '<div class="field"><label>Начало круга</label><div class="inline"><span class="muted">' + esc(nice(cycleInfo().start)) + '</span><button class="link" data-act="anchor">начать сегодня</button></div></div>') + "</section>";
-    h += '<section class="card"><h2>Приложение</h2>' +
-      (installEvt ? '<button class="btn primary" data-act="install">Установить на телефон</button>' : '<p class="muted small">Установить как приложение: в браузере на телефоне — меню → «Добавить на главный экран» (на iPhone: «Поделиться» → «На экран „Домой“»).</p>') +
-      '<p class="muted small" id="offline-info">' + (swActive() ? "Работает без интернета: текст, перевод, блоки и повторы. Аудио блока можно скачать в карточке суры." : "Работа без интернета включается, когда приложение открыто с сайта (GitHub Pages) или через server.py.") + "</p>" +
-      (swActive() ? '<button class="link" data-act="clear-audio">Удалить скачанное аудио</button>' : "") + "</section>";
+
     h += '<section class="card"><h2>Профиль и данные</h2><div class="field"><label for="st-name">Имя</label><input type="text" id="st-name" value="' + esc(s.name) + '" placeholder="Как к вам обращаться"></div>' +
       '<p class="muted small">' + (mode === "server" ? "Прогресс хранится в файле data/progress.json." : "Прогресс хранится в этом браузере. Сохраняйте резервную копию.") + "</p>" +
-      '<div class="copies"><button class="btn primary" data-act="file-save">Скачать JSON</button><button class="btn" data-act="file-open">Открыть файл</button><input id="copyfile" type="file" accept=".json,application/json" hidden><button class="link" data-act="old-copy" data-v="undo">До последнего изменения</button><button class="link" data-act="old-copy" data-v="before13">До обновления</button></div><details class="backup"><summary>Резервная копия</summary><textarea id="bk" spellcheck="false">' + esc(JSON.stringify(state)) + '</textarea><div class="inline"><button class="btn sm" data-act="copy">Скопировать</button><button class="btn sm" data-act="import">Загрузить из поля</button></div></details>' +
+      '<div class="copies"><button class="btn primary" data-act="file-save">Скачать JSON</button><button class="btn" data-act="file-open">Открыть файл</button><input id="copyfile" type="file" accept=".json,application/json" hidden><button class="link" data-act="old-copy" data-v="undo">До последнего изменения</button><button class="link" data-act="old-copy" data-v="before14">До обновления</button></div><details class="backup"><summary>Резервная копия</summary><textarea id="bk" spellcheck="false">' + esc(JSON.stringify(state)) + '</textarea><div class="inline"><button class="btn sm" data-act="copy">Скопировать</button><button class="btn sm" data-act="import">Загрузить из поля</button></div></details>' +
       '<div class="foot-links"><button class="link" data-act="rerun">Пройти настройку заново</button>' +
       (view.confirm === "all" ? '<span class="warn-t">Удалить всё?</span><button class="link warn" data-act="reset-all">да</button><button class="link" data-act="cancel">нет</button>' : '<button class="link muted" data-act="ask" data-what="all">Начать с нуля</button>') + "</div></section>";
     h += '<section class="card tips"><h2>Методика</h2><ul>' + [
@@ -1377,7 +1352,7 @@
       "Сначала запомните темы блоков, затем якоря аятов — первые слова, по которым вспоминается порядок.",
       "Слушайте одного чтеца с повторами, читайте вслух и не спеша. Записывайте себя и сравнивайте.",
       "Переходите от текста к памяти постепенно: скрытие слов, первые буквы, проверка.",
-      "Проверяйте связки между аятами, блоками и сурами, затем читайте устазу.",
+      "Проверяйте связки между аятами, блоками и сурами.",
       "Мало, но каждый день. В тяжёлый день пропустите новое, но не повторение."
     ].map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul></section>";
     if (swActive()) audioCacheInfo(function (k) { var el = document.getElementById("offline-info"); if (el && k) el.textContent += " Скачано аудио: " + k + " " + plural(k, "аят", "аята", "аятов") + "."; });
@@ -1390,12 +1365,13 @@
   }
   function renderOverlay() {
     var o = document.getElementById("overlay"), sb0 = o.querySelector(".sheet-body"), top0 = sb0 ? sb0.scrollTop : 0;
-    var key = view.ob ? "ob" + view.ob.step : view.tafsir ? "tf" : view.done ? "dn" : view.celebrate ? "cl" : view.reader ? "rd" : view.sheet ? "sh" + view.sheet : view.pick ? "pk" : "";
+    var key = view.lab ? "lab"+view.lab.kind+":"+view.lab.at : view.ob ? "ob" + view.ob.step : view.tafsir ? "tf" : view.done ? "dn" : view.celebrate ? "cl" : view.reader ? "rd" : view.sheet ? "sh" + view.sheet : view.pick ? "pk" : "";
     var same = o.__k === key; o.__k = key;
     setTimeout(function () { var sb1 = same && o.querySelector(".sheet-body"); if (sb1 && top0) sb1.scrollTop = top0; }, 0);
-    var any = !!(view.ob || view.tafsir || view.done || view.celebrate || view.reader || view.sheet || view.pick);
+    var any = !!(view.lab || view.ob || view.tafsir || view.done || view.celebrate || view.reader || view.sheet || view.pick);
     document.body.classList.toggle("locked", any);
     if (view.ob) { o.innerHTML = '<div class="overlay"><div class="sheet" role="dialog" aria-labelledby="ob-t">' + obHtml() + "</div></div>"; return; }
+    if(view.lab){o.innerHTML=labHtml(view.lab);return;}
     if (view.tafsir) { o.innerHTML = tafsirHtml(); return; }
     if (view.done) { o.innerHTML = doneHtml(view.done); return; }
     if (view.celebrate) { o.innerHTML = celebrateHtml(); return; }
@@ -1445,112 +1421,33 @@
     var foot = (nx ? '<button class="btn" data-act="done-pick">Другую суру</button><button class="btn primary" data-act="done-next">Учить «' + esc(SURAS[nx - 1].ru) + "»</button>" : '<span></span><button class="btn primary" data-act="close">Альхамдулиллях</button>');
     return '<div class="overlay" data-act="close"><div class="sheet celebrate" role="dialog" aria-labelledby="dn-t"><div class="sheet-body center">' + body + '</div><div class="sheet-foot">' + foot + "</div></div></div>";
   }
-  function lsItem(n) {
-    var s = state.suras[n], r = s && s.range ? s.range : [1, count(n)];
-    if (s && hifz(n)) r = [1, count(n)];
-    return { n: n, s: r[0], e: r[1], w: "" };
-  }
-  function lsLearn(n) {
-    var s = state.suras[n], c = count(n), f = s ? firstUndone(n) || 1 : 1, e = s && s.range && s.range[1] >= f ? s.range[1] : c;
-    return { n: n, s: f, e: e, w: "" };
-  }
-  function itemText(x) { return SURAS[x.n - 1].ru + (x.s === 1 && x.e === count(x.n) ? "" : " " + rng(x.s, x.e)); }
-  function hasHw(hw) { return !!(hw && (typeof hw === "string" ? hw : (hw.learn.length || hw.rev.length || hw.text))); }
-  function lastHw() { var j = state.journal[0]; return j && hasHw(j.hw) ? j : null; }
-  function nextLesson(from) {
-    var u = state.set.ustaz;
-    if (!u.length) return null;
-    for (var i = 0; i < 14; i++) { var d = addDays(from, i); if (u.indexOf(weekday(d)) !== -1) return d; }
-    return null;
-  }
-  /* задание устаза: что выучить и что повторить; выученное отмечается галочкой */
-  function hwBody(hw) {
-    if (typeof hw === "string") return "<p>" + esc(hw) + "</p>";
-    var grp = function (label, list, learn) {
-      if (!list.length) return "";
-      return '<div class="hw-g"><span class="hw-l">' + label + '</span><div class="hw-items">' + list.map(function (x) {
-        var ok = learn && doneCount(x.n, x.s, x.e) === x.e - x.s + 1;
-        return '<button class="hw-i' + (ok ? " ok" : "") + '" data-act="read" data-n="' + x.n + '" data-a="' + x.s + '" data-b="' + x.e + '">' + (ok ? ICON.check : "") + esc(itemText(x)) + "</button>";
-      }).join("") + "</div></div>";
-    };
-    return grp("Выучить", hw.learn, true) + grp("Повторить", hw.rev, false) + (hw.text ? '<p class="hw-text">' + esc(hw.text) + "</p>" : "");
-  }
-  function hwPlain(hw) {
-    if (typeof hw === "string") return hw;
-    var out = [];
-    if (hw.learn.length) out.push("выучить " + hw.learn.map(itemText).join(", "));
-    if (hw.rev.length) out.push("повторить " + hw.rev.map(itemText).join(", "));
-    if (hw.text) out.push(hw.text);
-    return out.join("; ");
-  }
-  function jItems(j) { return j.items || (j.n ? [{ n: j.n, s: j.s, e: j.e }] : []); }
-  function gradeTag(g) {
-    if (typeof g === "number") return '<span class="tag mark g' + g + '" title="Оценка">' + g + "</span>";
-    var lg = LESSON_GRADES.filter(function (x) { return x[0] === g; })[0];
-    return lg ? '<span class="tag ' + g + '">' + lg[1] + "</span>" : "";
-  }
+
   function keepToggle(n) {
     var on = state.pin === n;
     return '<button class="keep-t" data-act="keep" data-n="' + n + '" aria-pressed="' + on + '"><span class="kbox">' + (on ? "✓" : "") + "</span>Оставить суру на главной</button>";
   }
-  function lessonRow(j) {
-    var it = jItems(j).map(function (x) { return SURAS[x.n - 1].ru + (x.s === 1 && x.e === count(x.n) ? "" : " " + rng(x.s, x.e)); }).join(", ");
-    var dd = parse(j.d);
-    return '<div class="jrow"><div class="jdate"><b>' + dd.getDate() + "</b><span>" + MON[dd.getMonth()] + '</span></div><div class="jmain"><b>' + esc(it || "Урок") + "</b>" + (j.note ? '<span class="muted small">' + esc(j.note) + "</span>" : "") +
-      (hasHw(j.hw) ? '<span class="small jhw"><b>Задание:</b> ' + esc(hwPlain(j.hw)) + "</span>" : "") + "</div>" + gradeTag(j.g) + "</div>";
-  }
-  function hwNote() {
-    var j = lastHw();
-    if (!j) return "";
-    return '<div class="note-hw"><span class="eyebrow">Задание устаза</span>' + hwBody(j.hw) + "</div>";
-  }
+
   function sheetHtml(kind) {
     if (kind === "weak") {
       var body = state.weak.length ? '<ul class="wlist">' + state.weak.map(function (w) {
         return '<li><div><b>' + esc(SURAS[w.n - 1].ru) + " · " + rng(w.s, w.e) + '</b><span class="muted small">' + esc(WEAK_SRC[w.src] || "") + " · " + esc(niceShort(w.d)) + "</span>" + (w.note ? '<p class="small">' + esc(w.note) + "</p>" : "") + "</div>" +
           '<div class="wbtns"><button class="btn sm" data-act="read" data-n="' + w.n + '" data-a="' + w.s + '" data-b="' + w.e + '">Текст</button><button class="btn sm" data-act="weak-done" data-id="' + w.id + '">' + ICON.check + " Исправлено</button></div></li>";
       }).join("") + "</ul>" : '<p class="muted">Слабых мест нет.</p>';
-      return sheet("wk-t", '<div><h2 id="wk-t">Слабые места</h2><span class="muted small">Забытое при повторе, замечания устаза и самопроверки</span></div>', body);
+      return sheet("wk-t", '<div><h2 id="wk-t">Слабые места</h2><span class="muted small">Отмеченные вручную и по результатам проверок</span></div>', body);
     }
-    if (kind === "journal") return journalHtml();
+
     if (kind === "progress") return progressHtml();
     if (kind === "train") {
       if(view.trainTab==="quick")return sheet("tr-t",trainHead(),quickHtml()); if ((view.trainTab || "rand") === "quiz") { if (!view.quiz) view.quiz = buildQuiz(); return quizHtml(); }
       if (!view.rnd) pickRand();
       return sheet("tr-t", trainHead(), randHtml());
     }
-    if (kind === "lesson") return lessonHtml();
+
     if (kind === "quiz") { view.sheet = "train"; view.trainTab = "quiz"; return quizHtml(); }
     if (kind === "path") return pathHtml();
     return "";
   }
-  function lsList(g) { var L = view.lesson; return g === "learn" ? L.hw.learn : g === "rev" ? L.hw.rev : L.items; }
-  function lessonHtml() {
-    var L = view.lesson;
-    var mine = SURAS.filter(function (x) { return doneCount(x.n) > 0 || x.n === state.current; });
-    var opts = function (sel) {
-      var o = function (x) { return '<option value="' + x.n + '"' + (x.n === sel ? " selected" : "") + ">" + x.n + ". " + esc(x.ru) + "</option>"; };
-      return (mine.length ? '<optgroup label="Учу и знаю">' + mine.map(o).join("") + "</optgroup>" : "") + '<optgroup label="Все суры">' + SURAS.map(o).join("") + "</optgroup>";
-    };
-    var list = function (g) {
-      var arr = lsList(g);
-      return '<div class="ls-items">' + arr.map(function (it, k) {
-        var c = count(it.n), at = ' data-g="' + g + '" data-k="' + k + '"';
-        return '<div class="ls-item"><select class="ls-n"' + at + ' aria-label="Сура">' + opts(it.n) + "</select>" +
-          '<input type="text" inputmode="numeric" class="ls-r"' + at + ' value="' + rng(it.s, it.e) + '" aria-label="Аяты (из ' + c + ')">' +
-          (g !== "items" || arr.length > 1 ? '<button class="icon sm" data-act="ls-del"' + at + ' aria-label="Убрать суру">' + ICON.close + "</button>" : "") +
-          (g === "items" ? '<input type="text" class="ls-w"' + at + ' value="' + esc(it.w) + '" placeholder="ошибки в аятах: 23, 24–26" aria-label="Аяты с ошибками">' : "") + "</div>";
-      }).join("") + "</div>";
-    };
-    var body = '<div class="field"><label>Что сдано</label>' + list("items") + '<button class="link ls-add" data-act="ls-add" data-g="items">+ сура</button></div>' +
-      '<div class="field"><label>Оценка</label><div class="seg marks">' + MARKS.map(function (g) { return '<button class="segb mk g' + g[0] + '" data-act="ls-grade" data-v="' + g[0] + '" aria-pressed="' + (L.g === g[0]) + '" aria-label="' + g[0] + " — " + g[1] + '">' + g[0] + "</button>"; }).join("") + "</div></div>" +
-      '<div class="field"><label for="ls-note">Замечания</label><input type="text" id="ls-note" value="' + esc(L.note) + '" placeholder="например: следить за мадд"></div>' +
-      '<div class="field hw-f"><label>Задание к следующему уроку</label>' +
-      '<div class="hw-sub"><span class="hw-l">Выучить</span>' + list("learn") + '<button class="link ls-add" data-act="ls-add" data-g="learn">+ сура</button></div>' +
-      '<div class="hw-sub"><span class="hw-l">Повторить</span>' + list("rev") + '<button class="link ls-add" data-act="ls-add" data-g="rev">+ сура</button></div>' +
-      '<input type="text" id="ls-hw" value="' + esc(L.hw.text) + '" placeholder="комментарий (необязательно)" aria-label="Комментарий к заданию"></div>';
-    return sheet("ls-t", '<div><h2 id="ls-t">Урок с устазом</h2><span class="muted small">' + esc(nice(today())) + "</span></div>", body, '<button class="btn" data-act="sheet" data-v="journal">Журнал</button><button class="btn primary" data-act="lesson-save">Сохранить</button>');
-  }
+
   function quizHtml() {
     var z = view.quiz;
     if (!z.qs.length) return sheet("tr-t", trainHead(), '<p class="muted">Пока мало выученного для проверки связок. Выучите хотя бы два соседних аята или блока.</p>');
@@ -1651,6 +1548,7 @@
       '<p class="muted small center">' + (delta > 0.005 ? "+" + (delta<.1?delta.toFixed(2).replace(".",","):num1(delta)) + " стр. за " + (R === "w" ? "неделю" : R === "m" ? "месяц" : "всё время") : "Страниц выучено: ≈ " + pageText(st.pages)) + "</p></div>";
     body += '<div class="motiv"><span class="mv-i">' + ICON.leaf + "</span><p>" + (delta > 0.005 ? "С каждым днём ты становишься ближе к своей цели" : "Даже маленький шаг каждый день ведёт к цели") + ' <span class="heart">' + ICON.heart + "</span></p></div>";
     body+=periodInfo(dates); var wins = [];
+    body+=mini("map","Карта закрепления →");
     SURAS.forEach(function (x) { var s = state.suras[x.n]; if (s && s.doneD && hifz(x.n)) wins.push({ d: s.doneD, t: x.ru + " (1–" + x.ayahs + ")" }); });
     Object.keys(state.miles).forEach(function (k) { if (/^(p\d+|juz1|j\d+|s\d+)$/.test(k)) wins.push({ d: state.miles[k], t: mileTitle(k) }); });
     wins.sort(function (a, b) { return a.d < b.d ? 1 : -1; });
@@ -1685,7 +1583,7 @@
   }
   function trainHead(sub) {
     var tb = view.trainTab || "rand";
-    return '<div class="tr-head"><h2 id="tr-t">Тренировка</h2><div class="seg track" role="group"><button class="segb" data-act="train-tab" data-v="rand" aria-pressed="' + (tb === "rand") + '">Случайный аят</button><button class="segb" data-act="train-tab" data-v="quiz" aria-pressed="' + (tb === "quiz") + '">Связки</button><button class="segb" data-act="train-tab" data-v="quick" aria-pressed="' + (tb==="quick") + '">Быстро</button></div>'+(tb==="quiz"?linkTabs():"")+' ' + (sub ? '<span class="muted small">' + sub + "</span>" : "") + "</div>";
+    return '<div class="tr-head"><h2 id="tr-t">Тренировка</h2>'+mini("extra","Ещё тренировки ›")+'<div class="seg track" role="group"><button class="segb" data-act="train-tab" data-v="rand" aria-pressed="' + (tb === "rand") + '">Случайный аят</button><button class="segb" data-act="train-tab" data-v="quiz" aria-pressed="' + (tb === "quiz") + '">Связки</button><button class="segb" data-act="train-tab" data-v="quick" aria-pressed="' + (tb==="quick") + '">Быстро</button></div>'+(tb==="quiz"?linkTabs():"")+' ' + (sub ? '<span class="muted small">' + sub + "</span>" : "") + "</div>";
   }
   function randHtml() {
     var tr = trSet(), r = view.rnd, body = "";
@@ -1709,29 +1607,7 @@
     return body;
   }
 
-  /* ---------------- журнал уроков ---------------- */
-  function journalHtml() {
-    var J = state.journal, marks = J.filter(function (j) { return typeof j.g === "number"; });
-    var body = "";
-    if (J.length) {
-      var avg = marks.length ? marks.reduce(function (s2, j) { return s2 + j.g; }, 0) / marks.length : 0;
-      body += '<div class="jstats"><div><b>' + J.length + "</b><span>" + plural(J.length, "урок", "урока", "уроков") + '</span></div><div><b>' + (marks.length ? num1(avg) : "—") + '</b><span>средняя</span></div><div><b class="' + (marks.length ? "g" + marks[0].g : "") + '">' + (marks.length ? marks[0].g : "—") + "</b><span>последняя</span></div></div>";
-      if (marks.length >= 2) {
-        var last = marks.slice(0, 12).reverse();
-        body += '<div class="jchart"><p class="sub">Оценки</p>' + lineChart(last.map(function (j) { var dd = parse(j.d); return { v: j.g, l: dd.getDate() + "." + pad(dd.getMonth() + 1), c: "g" + j.g }; }), { min: 2, max: 5, grid: [2, 3, 4, 5], left: 22, h: 140, label: "Оценки за последние уроки" }) + "</div>";
-      }
-      if (marks.length) {
-        var cnt = { 5: 0, 4: 0, 3: 0, 2: 0 };
-        marks.forEach(function (j) { cnt[j.g] = (cnt[j.g] || 0) + 1; });
-        body += '<div class="jdist">' + [5, 4, 3, 2].map(function (g) { return cnt[g] ? '<i class="g' + g + '" style="flex:' + cnt[g] + '" title="' + g + ": " + cnt[g] + '"><span>' + g + " × " + cnt[g] + "</span></i>" : ""; }).join("") + "</div>";
-      }
-    }
-    body += '<button class="btn primary wide" data-act="lesson-new">Записать урок</button>';
-    body += J.length ? '<div class="jlist">' + J.map(function (j) { return '<div class="jwrap">' + lessonRow(j) + '<button class="link muted" data-act="lesson-del" data-id="' + j.id + '">удалить</button></div>'; }).join("") + "</div>" : '<p class="muted center">Записей пока нет. После урока отметьте, что сдали, оценку и задание.</p>';
-    return sheet("jr-t", '<div><h2 id="jr-t">Журнал уроков</h2><span class="muted small">Сдано устазу, оценки и задания</span></div>', body);
-  }
-
-  var OB_STEPS = ["Начало", "Что знаете", "Смысл", "План", "Расписание", "Чтец"];
+  var OB_STEPS = ["Начало", "Что знаете", "Смысл", "План", "Манзиль", "Чтец"];
   function obPicked() { return Object.keys(view.ob.picks).map(Number).sort(function (a, b) { return a - b; }); }
   /* выбор в мастере: picks[n] = true (вся сура) или список диапазонов [[a, b], …] */
   function obRanges(n) { var p = view.ob.picks[n]; return p === true ? [[1, count(n)]] : (p || []); }
@@ -1805,9 +1681,9 @@
         '<div class="field"><label>Направление</label>' + chips("direction", [["end", "С конца Корана"], ["start", "С начала"]], s.direction) + "</div>" +
         '<div class="field"><label>Размер смыслового блока</label>' + chips("blockSize", SIZES, s.blockSize) + "</div>";
     } else if (st === 4) {
-      h += '<h2 id="ob-t">Расписание</h2>' +
-        '<div class="field"><label>Дни уроков с устазом</label>' + chips("ustaz", DAY_CHIPS, s.ustaz, true) + '<span class="muted small">Если учите сами — пропустите.</span></div>' +
-        '<div class="field"><label>Дни без нового урока</label>' + chips("rest", DAY_CHIPS, s.rest, true) + "</div>" +
+      h += '<h2 id="ob-t">Манзиль</h2>' +
+
+
         '<div class="field"><label>Повторять всё выученное за</label>' + chips("cycle", [[7, "7 дней"], [10, "10 дней"], [14, "14 дней"]], s.cycle) + "</div>" +
         (s.cycle === 7 ? '<div class="field"><label>Неделя начинается с</label>' + chips("weekStart", [[0, "Пн"], [5, "Сб"], [6, "Вс"]], s.weekStart) + "</div>" : "");
     } else {
@@ -1838,7 +1714,7 @@
       else h += '<div class="empty">Загружаю тафсир…</div>';
     } else if(!state.tafRead) h += '<p class="muted small">Выделите фрагмент толкования — его можно добавить в конспект суры.</p>';
     if(m && Object.keys(m).some(function(k){return +k>=a && +k<=b && m[k];}))
-      h+='<button class="btn primary wide" data-act="taf-read">Прочитано'+(tafDone(n,a,b)?" ✓":"")+'</button>';
+      h+='<button class="btn primary wide" data-act="taf-read">Прочитано</button>';
     if (t.all) return sheet("tf-t", '<div><h2 id="tf-t">Тафсир Ибн Касира</h2><span class="muted small">' + esc(x.ru) + " · вся сура, " + ayahsW(count(n)) + "</span></div>", h,
       m ? '<span></span><span class="tf-mid"><button class="link" id="tf-copy" data-act="tafsir-copy">копировать</button><button class="btn sm primary" id="tf-add" data-act="tafsir-note" hidden>+ В конспект</button></span><span></span>' : "");
     var foot = (a > 1 ? '<button class="btn sm" data-act="tafsir-step" data-d="-1">← Аят ' + (a - 1) + "</button>" : "<span></span>") +
@@ -1923,7 +1799,7 @@
     save();
   }
   function closeTop() {
-    if (view.tafsir) view.tafsir = null;
+    if(view.lab){clearExam();stopAudio();view.lab=null;} else if (view.tafsir) view.tafsir = null;
     else if (view.done) view.done = null;
     else if (view.celebrate) view.celebrate = null;
     else if (view.reader) view.reader = null;
@@ -1963,7 +1839,7 @@
   }
   function guard(n,a,b,on,force){
     var num=on?b-a+1-doneCount(n,a,b):doneCount(n,a,b);
-    if((force||num>1)&&!confirm(SURAS[n-1].ru+" · "+rng(a,b)+"\n"+(on?"Отметить выученными":"Снять отметки")+" ("+ayahsW(num)+")?"+(!on?" Связанные повторы будут удалены.":"")))return false;
+    if(num>=40&&!confirm(SURAS[n-1].ru+" · "+rng(a,b)+"\n"+(on?"Отметить выученными":"Снять отметки")+" ("+ayahsW(num)+")?"+(!on?" Связанные повторы будут удалены.":"")))return false;
     snapshot();return true;
   }
   function percent(p){return p>0&&p<1?"&lt;1%":num1(p)+"%";}
@@ -1990,7 +1866,11 @@
     }
     cleanReviews();view.rnd=null;view.quiz=null;
     delete S(n).doneD;
-    state.weak=state.weak.filter(function(w){return w.n!==n||w.src!=="forgot"||w.e<a||w.s>b;});
+    state.weak=state.weak.filter(function(w){return w.n!==n||!["auto","quiz","forgot"].includes(w.src)||w.e<a||w.s>b;});
+    Object.entries(state.memory14||{}).forEach(function(pair){
+      var m=pair[1];if(m.n===n&&m.s<=b&&m.e>=a)delete state.memory14[pair[0]];
+    });
+    if(!doneCount(n)&&state.rank14)delete state.rank14[n];
     if(state.pin===n)state.pin=null;
     if(state.completedDay===today())delete state.completedDay;
     if(!state.current)state.current=n;
@@ -2038,33 +1918,22 @@
     var s=S(n),num=Object.keys(s.tread||{}).length;
     return s.tf&&s.tr?"":num?num+"/"+count(n):"с переводом";
   }
-  function planHtml(){
-    var t=today(),n=state.pin||state.current,due=dueReviews(),p=manzilParts()[cycleInfo().idx];
-    var fresh=!!due.length||state.log.some(function(x){return x.d===t;});
-    var learned=state.dayBase&&state.dayBase.d===t ? stats().pages-state.dayBase.p>=state.set.norm-.00001||state.completedDay===t : state.newD===t,rest=isRest(t),mz=!!state.manzil[t];
+  function mainAction(){
+    var t=today(),n=state.pin||state.current,due=dueReviews();
+
+
     var b=n&&blocksOf(n).find(function(x){return !blockDone(n,x);});
     var unread=b&&!tafDone(n,b.s,b.e),name=n?SURAS[n-1].ru:"";
     var action="continue",label="Продолжить";
-    if(due.length){action="due";label="Повторить · "+rLabel(due[0]);}
-    else if((learned||rest||!n)&&p&&!mz){action="daily";label="Открыть манзиль";}
-    else if(learned||rest){action="train";label="План выполнен · Тренировка";}
+    if(coldList().length && state.coldDone!==t){action="lab";label="Вспомнить без текста";}else if(due.length){action="due";label="Повторить · "+rLabel(due[0]);}
+
+
     else if(!n){action="pick";label="Выбрать суру";}
     else if(!b){action="focus";label="Проверить себя";}
     else if(unread){action="tafsir";label=(!doneCount(n)&&!S(n).tread?"Начать · Тафсир":"Читать тафсир")+" "+rng(b.s,b.e);}
     else label=(doneCount(n)?"Продолжить":"Начать хифз")+" · "+rng(b.s,b.e);
-    function row(title,v,ok,act){
-      return '<button class="dayrow" data-act="'+act+'"><span>'+(ok?"✓ ":"")+title+'</span><small>'+esc(v)+'</small></button>';
-    }
-    var tasks =
-      row("Повторение",due.length?due.length+" к повтору":fresh?"Готово":state.reviews.length?"На сегодня нет":"Пока нет",fresh&&!due.length,due.length?"due":"daily")+
-      row("Новое",rest?"День отдыха":learned?"Выполнено":name||"Выбрать",learned,n?"continue":"pick")+
-      row("Манзиль",mz?"Прочитан":p?pageText(p.pages).replace("&lt;","<")+" стр.":"Нет задания",mz,"daily");
-    if(action==="train"){
-      return '<details class="daily day-complete"><summary>✓ На сегодня всё выполнено</summary>'+tasks+
-        '<button class="link" data-act="train">Тренировка</button></details>';
-    }
-    return '<div class="daily"><b>План на сегодня</b>'+tasks+
-      '</div><button class="btn primary wide pcta" data-act="'+action+'" data-n="'+(n||0)+'" data-a="'+(b?b.s:1)+'" data-b="'+(b?b.e:1)+'">'+esc(label)+'</button>';
+
+      return '<button class="btn primary wide pcta" data-op="cold" data-act="'+action+'" data-n="'+(n||0)+'" data-a="'+(b?b.s:1)+'" data-b="'+(b?b.e:1)+'">'+esc(label)+'</button>';
   }
   function periodInfo(dates){
     var a=dates[0],b=today(),days=Object.keys(state.days).filter(function(d){return d>=a&&d<=b;});
@@ -2167,7 +2036,7 @@
       var old=state;
       try{
         localStorage.setItem(KEY+".undo",JSON.stringify(old));
-        state=st;cleanReviews();stats();manzilParts();planHtml();renderToday();progressHtml();renderSettings();
+        state=st;cleanReviews();stats();manzilParts();mainAction();renderToday();progressHtml();renderSettings();
         localStorage.setItem(KEY,JSON.stringify(st));
       }catch(err){state=old;throw err;}
       stopAudio(true);view.ob=view.sheet=view.reader=view.tafsir=view.done=view.focus=view.sura=view.openB=view.quiz=view.rnd=view.celebrate=null;
@@ -2222,11 +2091,371 @@
     toast("Добавлено записей: "+restored+" из "+keys.length+". Существующие сохранены.");
   }
 
+  // Хифз 14. Независимые от отметок заучивания результаты самопроверок.
+  function mini(op,label,n,a,i,cls){
+    return '<button type="button" class="'+(cls||'link mini14')+'" data-act="lab" data-op="'+op+'" data-n="'+(n||0)+'" data-a="'+(a||0)+'" data-i="'+(i||0)+'">'+esc(label)+'</button>';
+  }
+  function line14(n,a){return SURAS[n-1].ru+" · "+a;}
+  function blockExtras(n,i){
+    return mini("methods","Метод",n,0,i,"tool")+mini("duo","По очереди",n,0,i,"tool");
+  }
+  function offerJoin(n,i){
+    var b=blocksOf(n)[i];
+    if(!b||b.s===1||!isDone(n,b.s-1)||blockDone(n,b)||view.lab)return;
+    var key=n+":"+b.s;
+    if(!state.joins14||state.joins14.d!==today())state.joins14={d:today()};
+    if(state.joins14[key])return;
+    state.joins14[key]=true;save();
+    view.lab={kind:"join",n:n,a:b.s};
+  }
+  function joinPrompt(n,i){
+    var b=blocksOf(n)[i];
+    if(!b||b.s===1||!isDone(n,b.s-1)||blockDone(n,b))return "";
+    return mini("bridge","Связка · "+rng(b.s-1,b.s),n,b.s,i);
+  }
+  function signal(n,a,b,g){
+    var mem=state.memory14=state.memory14||{},k=n+":"+a+"-"+b;
+    var m=mem[k]=mem[k]||{hits:0,days:[],n:n,s:a,e:b};
+    m.d=today();m.last=g;
+    if(g==="easy"){
+      if(!m.days.includes(today()))m.days.push(today());
+      m.days=m.days.slice(-3);
+      if(m.days.length>=2){
+        m.hits=0;
+        state.weak=state.weak.filter(function(w){return w.id!==k||!["auto","quiz","forgot"].includes(w.src);});
+      }
+    }else{
+      m.days=[];m.hits+=g==="miss"||g==="forgot"?2:1;
+      if(m.hits>=2&&!state.weak.some(function(w){return w.id===k;}))addWeak(n,a,b,"auto");
+    }
+  }
+  function trackNew(n,a,b,on){
+    var group=state.new14=state.new14||{},t=today();
+    Object.keys(group).forEach(function(d){if(d<addDays(t,-1))delete group[d];});
+    var list=group[t]=group[t]||{};
+    for(var i=a;i<=b;i++){
+      if(on&&!isDone(n,i))list[n+":"+i]=1;
+      if(!on)Object.values(group).forEach(function(x){delete x[n+":"+i];});
+    }
+  }
+  function coldList(){
+    var y=addDays(today(),-1),out=[];
+    Object.keys((state.new14||{})[y]||{}).forEach(function(k){
+      var x=k.split(":").map(Number);
+      if(isDone(x[0],x[1]))out.push({n:x[0],a:x[1],type:"Вчерашний материал"});
+    });
+    if(!out.length&&state.newD===y)dueReviews().filter(function(r){return r.stage===0&&r.next===today();}).forEach(function(r){
+      for(var i=r.s;i<=r.e;i++)out.push({n:r.n,a:i,type:"Первый повтор"});
+    });
+    return out.sort(function(a,b){return a.n-b.n||a.a-b.a;});
+  }
+  var loadedDay=today();
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden&&state&&state.setup&&loadedDay!==today()&&!view.lab&&!view.ob&&!view.sheet&&!view.reader&&!view.tafsir&&!view.focus&&!player.on){
+      loadedDay=today();offerCold();save();render();
+    }
+  });
+  function offerCold(){
+    if(state.coldDone===today()||state.offer14===today()||!coldList().length)return;
+    view.openB=null;view.plain={};view.tab="today";view.sura=null;
+    state.offer14=today();view.lab={kind:"cold"};
+  }
+  var prefixes14,forms14={};
+  function parts14(n,a){
+    var k=n+":"+a;
+    if(!forms14[k])forms14[k]=rows(n)[a-1][0].trim().split(/\s+/).map(function(w){
+      return w.replace(/[^\u0621-\u063a\u0641-\u064a\u0671]/g,"").replace(/ٱ/g,"ا");
+    });
+    return forms14[k];
+  }
+  function peers(n,a){
+    if(!prefixes14){
+      prefixes14=new Map();
+      SURAS.forEach(function(s){rows(s.n).forEach(function(_,j){
+        var w=parts14(s.n,j+1).filter(Boolean);if(w.length<4)return;
+        var k=w.slice(0,3).join(" ");
+        if(!prefixes14.has(k))prefixes14.set(k,[]);
+        prefixes14.get(k).push({n:s.n,a:j+1,w:w.join(" ")});
+      });});
+    }
+    var w=parts14(n,a).filter(Boolean);
+    return (prefixes14.get(w.slice(0,3).join(" "))||[]).filter(function(p){return p.w!==w.join(" ")&&isDone(p.n,p.a);});
+  }
+  function similarLink(n,a){
+    var p=peers(n,a)[0];
+    return p?mini("compare","◇ Похожий аят · "+line14(p.n,p.a),n,a,0,"link sim14"):"";
+  }
+  function verse14(n,a,other){
+    var text=rows(n)[a-1][0],orig=parts14(n,a),peer=other&&parts14(other.n,other.a);
+    return '<div class="v14"><span class="muted small">'+esc(line14(n,a))+'</span><div lang="ar" dir="rtl">'+text.split(/\s+/).map(function(w,i){
+      return peer&&orig[i]!==peer[i]?"<mark>"+esc(w)+"</mark>":esc(w);
+    }).join(" ")+"</div></div>";
+  }
+  function pool14(n,similar){
+    var out=[];
+    SURAS.forEach(function(x){
+      if(n&&x.n!==n)return;
+      for(var a=1;a<=x.ayahs;a++)if(isDone(x.n,a)){
+        var q={n:x.n,a:a};
+        if(similar){var p=peers(x.n,a);if(!p.length)continue;q.p=p[Math.floor(Math.random()*p.length)];q.type="Муташабихат";}
+        out.push(q);
+      }
+    });
+    return shuffle(out);
+  }
+  function strength14(n){
+    var weak=state.weak.some(function(w){return w.n===n&&isDone(n,w.s);});
+    var recent=Object.values(state.memory14||{}).filter(function(m){return m.n===n&&isDone(n,m.s);});
+    var logs=state.log.filter(function(l){return l.id.startsWith(n+":");});
+    var dates=logs.map(function(l){return l.d;}).concat(recent.map(function(m){return m.d;})).sort();
+    if(weak)return 1;
+    if(logs.length&&logs[logs.length-1].g!=="easy"&&diff(today(),logs[logs.length-1].d)<=7&&!recent.some(function(m){return m.days.length>=2;}))return 1;
+    if(!dates.length)return 3;
+    if(diff(today(),dates[dates.length-1])>21)return 2;
+    var ok=new Set(logs.filter(function(l){return l.g==="easy";}).map(function(l){return l.d;}));
+    recent.forEach(function(m){m.days.forEach(function(d){ok.add(d);});});
+    if(recent.some(function(m){return m.hits>0&&m.last!=="easy"&&diff(today(),m.d)<8;}))return 1;
+    return ok.size>=2?0:3;
+  }
+  var levels14=["Уверенно","Закрепить","Давно без проверки","Мало данных"];
+  function level14(n){var v=(state.rank14||{})[n];return v==null?strength14(n):v;}
+  function map14(){
+    var groups=[[],[],[],[]];
+    SURAS.forEach(function(x){if(doneCount(x.n))groups[level14(x.n)].push(x.n);});
+    return '<p class="muted small">Учитываются оценки и подсказки. Два дня успешных проверок без слабых мест — уверенно. После 21 дня без проверки статус меняется. Нажмите на номер для ручной правки.</p>'+groups.map(function(g,i){
+      return '<div><b>'+levels14[i]+' · '+g.length+'</b><div class="grid14">'+g.map(function(n){return mini("rank",n+((state.rank14||{})[n]!=null?" ·":""),n,0,0,"tool tone"+i);}).join("")+"</div></div>";
+    }).join("");
+  }
+  function prayers14(){
+    var menu=["Фаджр","Зухр","Аср","Магриб","Иша"];
+    var choices=SURAS.filter(function(x){return x.n!==1&&hifz(x.n);}).map(function(x){return x.n;});
+    if(!choices.length)return "Здесь появятся выученные суры, кроме Аль-Фатихи.";
+    var plan=state.prayer14;
+    if(!plan||plan.d!==today()){
+      var seed=diff(today(),"2025-01-01");
+      choices=choices.slice(seed%choices.length).concat(choices.slice(0,seed%choices.length));
+      var weak=choices.filter(function(n){return level14(n)===1;});
+      if(weak.length)choices=[weak[0]].concat(choices.filter(function(n){return n!==weak[0];}));
+      plan=state.prayer14={d:today(),slots:menu.map(function(_,i){return choices[i%choices.length];})};save();
+    }
+    return '<p class="muted small">'+nice(today())+' · Личная подборка для повторения. Любую суру можно заменить.</p>'+menu.map(function(m,i){
+      var n=plan.slots[i];if(!choices.includes(n))n=choices[i%choices.length];
+      return '<div class="pray14"><label>'+m+'<select data-prayer="'+i+'">'+choices.slice().sort(function(a,b){return a-b;}).map(function(k){
+        return '<option value="'+k+'" '+(n===k?"selected":"")+'>'+esc(SURAS[k-1].ru)+'</option>';}).join("")+'</select></label>'+mini("read14","Читать",n)+'</div>';
+    }).join("");
+  }
+  document.addEventListener("change",function(e){
+    if(e.target.dataset.prayer!=null){state.prayer14.slots[+e.target.dataset.prayer]=+e.target.value;save();renderOverlay();}
+  });
+
+  var methods14=["Последовательно","Обратное наращивание","Цепочка","Целиком"];
+  var duos14=["Чтец — нечётные, я — чётные","Чтец — чётные, я — нечётные","Чтец начинает, я продолжаю","Чтец читает блок, я — следующий"];
+  var starts14=["По номеру","По переводу","По первому слову","По аудио","Вспомнить предыдущий","По теме блока"];
+  function sequence(n,i,mode,duo){
+    var bl=blocksOf(n),b=bl[i],steps=[];
+    function push(s,e,hear){steps.push({n:n,s:s,e:e,hear:hear});}
+    if(!duo){
+      if(mode===0)for(var j=b.s;j<=b.e;j++)push(j,j);
+      if(mode===1)for(var j=b.e;j>=b.s;j--)push(j,b.e);
+      if(mode===2)for(var j=b.s;j<=b.e;j++)push(b.s,j);
+      if(mode===3)push(b.s,b.e);
+    }else if(mode<2){
+      for(var j=b.s;j<=b.e;j++)push(j,j,j%2!==mode);
+    }else if(mode===2){push(b.s,b.s,true);push(b.s+1,b.e,false);}
+    else {push(b.s,b.e,true);push(bl[i+1].s,bl[i+1].e,false);}
+    view.lab={kind:"sequence",steps:steps,duo:duo,at:0,mode:mode};
+    runTurn();
+  }
+  function runTurn(){
+    stopAudio();
+    var l=view.lab,r=l.steps[l.at];l.show=false;
+    if(r&&r.hear){
+      var at=l.at;
+      playRange(r.n,r.s,r.e,true,function(){
+        if(view.lab===l&&l.at===at){l.at++;runTurn();renderOverlay();}
+      });
+    }
+  }
+  function next14(l){l.at++;l.show=false;l.words=0;l.help=false;l.assoc=false;stopAudio();}
+  function start14(title,list,mode){
+    view.lab={kind:"test",title:title,list:list,at:0,score:0,mode:mode||"",errors:[]};
+  }
+  function test14(l){
+    var q=l.list[l.at];
+    if(!l.list.length)return '<p>Здесь пока нет подходящих выученных аятов. Выберите другой режим.</p>';
+    if(!q)return '<p class="center">Без подсказок · '+l.score+' из '+l.list.length+'</p>'+(l.errors.length?mini("again","Повторить сложные места"):"")+mini("exit","Готово",0,0,0,"btn primary");
+    var n=q.n,a=q.a,r=rows(n)[a-1],s=S(n),memo=(s.memo14||{})[a];
+    var h='<p class="muted small">'+(l.at+1)+' / '+l.list.length+'　'+esc(q.type||"Вспомните аят")+'</p>';
+    if(q.whole){
+      h+='<b>'+esc(SURAS[n-1].ru)+'</b><p>Прочитайте суру наизусть. Сверьте чтение с текстом и оцените себя.</p>'+recordPanel();
+    }else if(q.before)h+=verse14(n,a-1)+'<p>Продолжите по памяти</p>';
+    else if(q.previous)h+=verse14(n,a+1)+'<p>Что было перед этим аятом?</p>';
+    else if(q.audio)h+=mini("cue","▶ Прослушать начало задания",n,a-1,0,"btn")+'<p>Продолжите чтение</p>';
+    else if(q.topic)h+='<b>'+esc(SURAS[n-1].ru)+'</b><p>'+esc(q.topic)+'</p>';
+    else{
+      h+='<b>'+esc(line14(n,a))+'</b>';
+      if(q.ru)h+='<p>'+esc(r[1])+'</p>';
+      if(q.first||q.p)h+='<div class="v14"><div lang="ar" dir="rtl">'+esc(r[0].split(/\s+/).slice(0,q.p?3:1).join(" "))+' …</div></div>';
+    }
+    if(!l.show){
+      if(l.words)h+='<div class="v14"><div lang="ar" dir="rtl">'+esc(r[0].split(/\s+/).slice(0,l.words).join(" "))+' …</div></div>';
+      if(l.assoc)h+='<p>'+esc(memo)+'</p>';
+      if(!q.whole)h+='<div class="linktabs">'+mini("word","+ слово")+(memo?mini("assoc","Ассоциация"):"")+'</div>';
+      return h+mini("reveal14",q.whole?"Сверить с текстом":"Показать ответ",0,0,0,"btn primary wide");
+    }
+    if(q.whole)for(var i=1;i<=count(n);i++)h+=verse14(n,i);
+    else h+=verse14(n,a,q.p);
+    if(q.p)h+=verse14(q.p.n,q.p.a,q);
+    return h+'<div class="linktabs">'+mini("miss","Не вспомнил",0,0,0,"btn")+mini("ok",l.help?"С подсказкой":"Вспомнил",0,0,0,"btn primary")+'</div>';
+  }
+  function exam14(n){
+    var pool=pool14(n,false).filter(function(q){return q.a>1;});
+    var list=[{n:n,a:1,whole:true,type:"Чтение всей суры"}];
+    pool.slice(0,3).forEach(function(q){list.push({n:n,a:q.a,before:true,type:"Случайное продолжение"});});
+    var ends=blocksOf(n).map(function(b){return b.s;});
+    function weight(q){return (state.weak.some(function(w){return w.n===n&&q.a>=w.s&&q.a<=w.e;})?4:0)+(ends.includes(q.a)?2:0)+(((state.memory14||{})[n+":"+q.a+"-"+q.a]||{}).hits||0);}
+    pool.sort(function(a,b){return weight(b)-weight(a);}).filter(function(q){return weight(q)>0||!list.some(function(x){return x.a===q.a;});}).slice(0,2).forEach(function(q){list.push({n:n,a:q.a,before:true,type:"Связка"});});
+    start14("Сдача · "+SURAS[n-1].ru,list.concat(pool14(n,true).slice(0,3)),"exam");
+  }
+  var examMic=null,examUrl=null;
+  function clearExam(){
+    if(examMic){examMic.stream.getTracks().forEach(function(t){t.stop();});examMic=null;}
+    if(examUrl)URL.revokeObjectURL(examUrl);examUrl=null;
+  }
+  function recordPanel(){
+    return (window.MediaRecorder&&navigator.mediaDevices?mini("record14",examMic?"Остановить запись":"Записать чтение"):"")+
+      (examUrl?'<audio controls style="width:100%" src="'+examUrl+'"></audio><small>Запись доступна до конца этого задания.</small>':"");
+  }
+  async function recordExam(){
+    var l=view.lab;
+    if(examMic){examMic.stop();return;}
+    clearExam();var stream;
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      if(view.lab!==l||l.at!==0||examMic){stream.getTracks().forEach(function(t){t.stop();});return;}
+      var recorder=examMic=new MediaRecorder(stream),chunks=[];
+      recorder.ondataavailable=function(e){chunks.push(e.data);};
+      recorder.onstop=function(){
+        stream.getTracks().forEach(function(t){t.stop();});
+        if(examMic!==recorder)return;
+        examMic=null;examUrl=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType}));renderOverlay();
+      };
+      recorder.start();renderOverlay();
+    }catch(e){if(stream)stream.getTracks().forEach(function(t){t.stop();});examMic=null;toast("Нет доступа к микрофону");}
+  }
+  function labHtml(l){
+    var n=l.n,a=l.a,i=l.i,h="",title="",b;
+    function options(op,labels){return labels.map(function(t,j){return mini(op,t,n,a,j,"btn wide");}).join("");}
+    switch(l.kind){
+      case "join":
+        title="Связка перед блоком";
+        for(var j=(a>2&&isDone(n,a-2)?a-2:a-1);j<=Math.min(a+1,count(n));j++)h+=verse14(n,j);
+        h+=mini("cue","▶ Прослушать переход",n,a-1,Math.min(a+1,count(n)))+mini("bridge","Продолжить по памяти",n,a,0,"btn primary")+mini("exit","К блоку");break;
+      case "extra":
+        title="Ещё тренировки";
+        h=mini("similar","Муташабихат · похожие аяты",0,0,0,"btn wide")+mini("middle","Начать с середины",0,0,0,"btn wide")+mini("choose","Сдать суру",0,0,0,"btn wide");
+        if(coldList().length)h+=mini("cold","Вчерашний материал");
+        break;
+      case "cold":title="Вспомнить без подготовки";h='<p>Вчера вы учили '+ayahsW(coldList().length)+'. Попробуйте вспомнить их до открытия текста.</p>'+mini("beginCold","Проверить себя",0,0,0,"btn primary")+mini("exit","Позже");break;
+      case "choose":title="Сдать суру";h=SURAS.filter(function(x){return hifz(x.n);}).map(function(x){return mini("exam",x.ru,x.n,0,0,"btn");}).join("")||"Пока нет полностью выученных сур.";break;
+      case "middle":title="Начать с середины";h=options("start14",starts14);break;
+      case "test":title=l.title;h=test14(l);break;
+      case "map":title="Карта закрепления";h=map14();break;
+      case "rank":title=SURAS[n-1].ru;h='<p>Сейчас · '+levels14[level14(n)]+'</p>'+options("rankSet",levels14.concat(["Автоматически · "+levels14[strength14(n)]]));break;
+      case "prayers":title="Для намаза";h=prayers14();break;
+      case "read14":title=SURAS[n-1].ru;for(var j=1;j<=count(n);j++)h+=verse14(n,j);h+=mini("prayers","‹ К подборке");break;
+      case "memo":title="Моя ассоциация";h='<p>'+esc(line14(n,a))+'</p><textarea id="memo14" rows="4" maxlength="400" placeholder="Напоминание о смысле или переходе">'+esc((S(n).memo14||{})[a]||"")+'</textarea>'+mini("storeMemo","Сохранить",n,a,0,"btn primary");break;
+      case "compare":
+        title="Муташабихат";var p=peers(n,a),peer=p[i];
+        h=verse14(n,a,peer)+verse14(peer.n,peer.a,{n:n,a:a})+(p.length>1?mini("compare","Следующая пара",n,a,(i+1)%p.length):"")+mini("pair","Проверить себя",n,a,i);break;
+      case "methods":title="Метод заучивания";h=options("method",methods14)+'<small>Последовательно — по одному аяту. Наращивание — от конца блока к началу. Цепочка — от начала к концу. Внутри отрывка порядок чтения сохраняется.</small>';break;
+      case "duo":title="По очереди";b=blocksOf(n)[i];h=duos14.map(function(t,j){
+        if(j===3&&!blocksOf(n)[i+1]||j<3&&b.s===b.e)return "";
+        return mini("turn",t,n,0,j,"btn wide");
+      }).join("")||"Для чередования нужно два аята или следующий блок.";break;
+      case "sequence":
+        title=l.duo?"По очереди":methods14[l.mode];var r=l.steps[l.at];
+        if(!r){h="Занятие завершено"+mini("exit","Готово",0,0,0,"btn primary");break;}
+        h='<b>'+esc(line14(r.n,rng(r.s,r.e)))+'</b><small>Шаг '+(l.at+1)+' из '+l.steps.length+'</small>';
+        if(l.duo)h+='<p>'+(r.hear?(player.err||"Читает чтец"):"Ваша очередь · читайте по памяти")+'</p>';
+        if(!l.duo||l.show||r.hear)for(var j=r.s;j<=r.e;j++)h+=verse14(r.n,j);
+        else h+=mini("text14","Показать текст");
+        if(r.hear)h+=mini("retry14","Сначала");
+        else h+=mini("cue","▶ Слушать",r.n,r.s,r.e);
+        h+=mini("advance",r.hear?"Пропустить":l.at+1===l.steps.length?"Завершить":"Дальше",0,0,0,"btn primary");break;
+    }
+    return sheet("lab14",'<h2 id="lab14">'+esc(title)+'</h2>','<div class="lab14">'+h+'</div>');
+  }
+
+  function labAction(d){
+    var l=view.lab,n=+d.n,a=+d.a,i=+d.i,op=d.op,q;
+    switch(op){
+      case "exit":closeTop();render();return;
+      case "storeMemo":
+        var s=S(n);s.memo14=s.memo14||{};var value=document.getElementById("memo14").value.trim();
+        if(value)s.memo14[a]=value;else delete s.memo14[a];save();closeTop();render();return;
+      case "beginCold":start14("Вспомнить без текста",coldList(),"cold");break;
+      case "bridge":start14("Переход между блоками",[{n:n,a:a,before:true,type:"Связка"}]);break;
+      case "method":case "turn":sequence(n,l.i,i,op==="turn");break;
+      case "advance":next14(l);runTurn();break;
+      case "retry14":runTurn();break;
+      case "text14":l.show=true;break;
+      case "record14":recordExam();return;
+      case "cue":playRange(n,a,i||a,true,function(){});return;
+      case "rankSet":
+        state.rank14=state.rank14||{};
+        if(i===4)delete state.rank14[n];else state.rank14[n]=i;
+        save();view.lab={kind:"map"};break;
+      case "exam":exam14(n);break;
+      case "pair":start14("Муташабихат",[{n:n,a:a,p:peers(n,a)[i]}]);break;
+      case "similar":
+        var sim=pool14(0,true);
+        sim.sort(function(x,y){return risk(y)-risk(x);});
+        start14("Муташабихат",sim.slice(0,8));break;
+      case "start14":
+        var list=pool14(0,false).filter(function(x){
+          if(i===4)return x.a<count(x.n)&&isDone(x.n,x.a+1);
+          if(i===5){
+            var b=blocksOf(x.n).find(function(b){return b.s===x.a;});
+            if(!b)return false;x.topic=b.name;return true;
+          }
+          return x.a>1&&(i!==3||isDone(x.n,x.a-1));
+        }).slice(0,8);
+        list.forEach(function(x){x.ru=i===1;x.first=i===2;x.audio=i===3;x.previous=i===4;});
+        start14(starts14[i],list);break;
+      case "again":start14(l.title,l.errors);break;
+      case "word":case "assoc":
+        q=l.list[l.at];if(!l.help)signal(q.n,q.a,q.a,"hint");
+        l.help=true;if(op==="assoc")l.assoc=true;else l.words=(l.words||(q.p?3:q.first?1:0))+1;save();break;
+      case "reveal14":l.show=true;break;
+      case "ok":case "miss":
+        q=l.list[l.at];clearExam();
+        var passed=op==="ok"&&!l.help;
+        if(passed)l.score++;else l.errors.push(q);
+        if(!l.help||op==="miss")signal(q.n,q.a,q.whole?count(q.n):q.a,passed?"easy":"miss");
+        if(l.mode==="cold"){
+          if(!passed)l.errorsCold=true;
+          if(l.at===l.list.length-1){
+            state.coldDone=today();
+            dueReviews().forEach(function(r){
+              var answers=l.list.filter(function(x){return x.n===r.n&&x.a>=r.s&&x.a<=r.e;});
+              if(answers.length===r.e-r.s+1&&!answers.some(function(x){return l.errors.includes(x);}))review(r.id,"easy");
+            });
+          }
+        }
+        next14(l);markDay();save();break;
+      default:view.lab={kind:op,n:n,a:a,i:i};
+    }
+    renderOverlay();
+    var body=document.querySelector("#overlay .sheet-body");if(body&&op!=="word"&&op!=="assoc")body.scrollTop=0;
+  }
+  function risk(q){return ((state.memory14||{})[q.n+":"+q.a+"-"+q.a]||{}).hits||0;}
+
 
   function act(a, el) {
     if(a!=="undo")document.getElementById("toast").hidden=true;
     var n = +el.getAttribute("data-n"), i = +el.getAttribute("data-i"), s = n ? S(n) : null, bl, b, key;
-    switch (a) {
+    if(a==="lab"){labAction(el.dataset);return;}switch (a) {
       case "moretools":view.more=view.more===n+":"+i?null:n+":"+i;break;
 
       case "repeat-links":
@@ -2253,7 +2482,7 @@
         view.focus={n:n,a:fa,mode:hifz(n)?2:0,y:window.scrollY};window.scrollTo(0,0);break;
       case "exit-focus":var pos=view.focus.y;view.focus=null;render();window.scrollTo(0,pos);return;
       case "fmode":view.focus.mode=+el.dataset.v;view.focus.show=false;break;
-      case "reveal":view.focus.show=true;break;
+      case "reveal":signal(view.focus.n,view.focus.a,view.focus.a,"hint");save();view.focus.show=true;break;
       case "fnext":case "fprev":
         view.focus.a=Math.min(count(view.focus.n),Math.max(1,view.focus.a+(a==="fnext"?1:-1)));view.focus.show=false;window.scrollTo(0,0);break;
       case "links":view.links=el.dataset.v;view.quiz=buildQuiz();break;
@@ -2269,7 +2498,7 @@
         view.tafsir=null;markDay();afterChange();toast("Тафсир прочитан · "+rng(tf.a,tf.b));return;
       case "weak-add":var wa0=+el.dataset.a;addWeak(n,wa0,wa0,"manual");save();toast("Аят добавлен в слабые места");break;
       case "audio-options":view.sound=!view.sound;renderPlayer();return;
-      case "next-block":state.usedNext=true;save();view.openB=n+":"+i;view.showLearned=true;view.edit=null;render();saveView();
+      case "next-block":state.usedNext=true;save();view.openB=n+":"+i;view.showLearned=true;view.edit=null;offerJoin(n,i);render();saveView();
         var nxt=document.querySelector(".brow.open");if(nxt)nxt.scrollIntoView();return;
 
 
@@ -2284,7 +2513,7 @@
         }); return;
       case "open": go(function () { if (view.sura !== n) { view.openB = null; view.scroll["s" + n] = 0; } view.sura = n; view.reader = null; view.sheet = null; view.done = null; view.confirm = null; view.edit = null; view.rangeEdit = false; }); return;
       case "open-block": go(function () { view.sura = n; view.openB = n + ":" + i; view.edit = null; view.rangeEdit = false; }, true); return;
-      case "toggle-block": if(i>0){state.usedNext=true;save();}key = n + ":" + i; view.openB = view.openB === key ? null : key; view.edit = null; saveView(); break;
+      case "toggle-block": if(i>0){state.usedNext=true;save();}key = n + ":" + i; view.openB = view.openB === key ? null : key; if(view.openB)offerJoin(n,i);view.edit = null; saveView(); break;
       case "edit-block": view.more=n+":"+i;key = n + ":" + i; view.edit = view.edit === key ? null : key; break;
       case "back": go(function () { view.sura = null; view.lastSura = null; view.tab = "suras"; }); return;
       case "filter": view.filter = el.getAttribute("data-f"); break;
@@ -2324,7 +2553,7 @@
       case "keep-open": view.keepOpen[n] = !view.keepOpen[n]; break;
       case "mz-now":
         var waiting=mzPending(),size=waiting.reduce(function(v,r){return v+r.e-r.s+1;},0);
-        if(size>1&&!confirm("Добавить в манзиль "+ayahsW(size)+"?"))return;
+
         snapshot();waiting.forEach(function (pp) { mzAdd(pp.n, pp.s, pp.e); }); save(); toast("Добавлено в манзиль"); break;
       case "goto-ayah":
         var ga = document.getElementById("ay-" + n + "-" + el.getAttribute("data-a"));
@@ -2347,8 +2576,8 @@
       case "check-mode": key = n + ":" + i; view.check[key] = !view.check[key]; b = blocksOf(n)[i]; for (var ca = b.s; ca <= b.e; ca++) delete view.wordRev[n + ":" + ca]; break;
       case "check-reset": b = blocksOf(n)[i]; for (var cr = b.s; cr <= b.e; cr++) delete view.wordRev[n + ":" + cr]; break;
       case "check-all": b = blocksOf(n)[i]; for (var cl = b.s; cl <= b.e; cl++) view.wordRev[n + ":" + cl] = 9999; break;
-      case "word-next": state.usedCheck=true;save();var wk = n + ":" + el.getAttribute("data-a"); view.wordRev[wk] = (view.wordRev[wk] || 0) + 1; break;
-      case "word-all": state.usedCheck=true;save();view.wordRev[n + ":" + el.getAttribute("data-a")] = 9999; break;
+      case "word-next": signal(n,+el.dataset.a,+el.dataset.a,"hint"); state.usedCheck=true;save();var wk = n + ":" + el.getAttribute("data-a"); view.wordRev[wk] = (view.wordRev[wk] || 0) + 1; break;
+      case "word-all": signal(n,+el.dataset.a,+el.dataset.a,"hint"); state.usedCheck=true;save();view.wordRev[n + ":" + el.getAttribute("data-a")] = 9999; break;
       case "hint-mode": key = n + ":" + i; view.hint[key] = !view.hint[key]; break;
       case "hide-mode": key = n + ":" + i; view.hide[key] = ((view.hide[key] || 0) + 1) % HIDE.length; break;
       case "ayah-toggle":
@@ -2394,10 +2623,10 @@
         try { window.getSelection().removeAllRanges(); } catch (e) { /* ignore */ }
         save(); toast("Добавлено в конспект суры"); renderOverlay(); return;
       case "rev": view.reader=null;snapshot(); review(el.getAttribute("data-id"), el.getAttribute("data-g")); return;
-      case "weak-done": var wid = el.getAttribute("data-id"); state.weak = state.weak.filter(function (w) { return w.id !== wid; }); save(); toast("Отмечено как исправленное"); break;
+      case "weak-done": var wid = el.getAttribute("data-id"); if(state.memory14)delete state.memory14[wid];state.weak = state.weak.filter(function (w) { return w.id !== wid; }); save(); toast("Отмечено как исправленное"); break;
       case "manzil":
-        var pp=manzilParts()[cycleInfo(el.dataset.d).idx],nn=pp?pp.items.reduce(function(sum,it){return sum+(itemDone(el.dataset.d,it)&&!state.manzil[el.dataset.d]?0:it.e-it.s+1);},0):0;
-        if(nn>1&&!confirm("Изменить отметку манзиля за "+nice(el.dataset.d)+" ("+ayahsW(nn)+")?"))return;
+
+
         snapshot();
         var dd = el.getAttribute("data-d");
         if (state.manzil[dd]) { delete state.manzil[dd]; delete state.mitems[dd]; }
@@ -2405,8 +2634,8 @@
         afterChange(); return;
       case "m-item":
         var md = el.getAttribute("data-d"), mk = el.getAttribute("data-k"), mp = manzilParts(), mpart = mp[cycleInfo(md).idx];
-        var span0=mk.split(/[:-]/).map(Number),amt=span0[2]-span0[1]+1;
-        if(amt>1&&!confirm("Изменить отметку манзиля ("+ayahsW(amt)+")?"))return;
+
+
         snapshot();
         state.mitems[md] = state.mitems[md] || {};
         if (itemDone(md, { n: +mk.split(":")[0], s: +mk.split(":")[1].split("-")[0], e: +mk.split("-")[1] })) {
@@ -2436,7 +2665,7 @@
       case "task-go":
         var tk = el.getAttribute("data-k");
         if (tk === "new") { act("continue", el); return; }
-        if (tk === "lesson") { act("lesson-new", el); return; }
+
         var mc = document.querySelector(".day .col:last-child .card");
         if (mc) { var offT = document.querySelector(".top").offsetHeight; window.scrollTo(0, mc.getBoundingClientRect().top + window.scrollY - (getComputedStyle(document.querySelector(".top")).position === "sticky" ? offT : 0) - 12); }
         return;
@@ -2447,7 +2676,7 @@
         for (var q3 = 0; q3 < cbl.length; q3++) if (!blockDone(cn, cbl[q3])) { cix = q3; break; }
         view.sura = null; view.tab = "today"; view.plain[cn] = false; view.openB = cn + ":" + cix; view.edit = null;
         if (blockDone(cn, cbl[cix])) view.showLearned = true;
-        render();
+        offerJoin(cn,cix);render();
         var cb = document.querySelector(".day .brow.open");
         if (cb) { var offC = getComputedStyle(document.querySelector(".top")).position === "sticky" ? document.querySelector(".top").offsetHeight : 0; window.scrollTo(0, cb.getBoundingClientRect().top + window.scrollY - offC - 12); }
         if(cb){var first=cb.querySelector(".ay-n:not(.on)");if(first&&first!==cb.querySelector(".ay-n"))first.closest(".ayah").scrollIntoView({block:"center"});}
@@ -2455,7 +2684,7 @@
       case "start":
         var sb = blocksOf(n), six = 0;
         for (var q4 = 0; q4 < sb.length; q4++) if (!blockDone(n, sb[q4])) { six = q4; break; }
-        view.plain[n] = false; view.openB = n + ":" + six; view.edit = null; render();
+        view.plain[n] = false; view.openB = n + ":" + six; view.edit = null; offerJoin(n,six);render();
         var so = document.querySelector(".narrow .brow.open");
         if (so) { var offS = getComputedStyle(document.querySelector(".top")).position === "sticky" ? document.querySelector(".top").offsetHeight : 0; window.scrollTo(0, so.getBoundingClientRect().top + window.scrollY - offS - 56); }
         saveView(); return;
@@ -2463,41 +2692,18 @@
       case "quiz-show": view.quiz.shown = true; break;
       case "quiz-ans":
         var z = view.quiz, q = z.qs[z.i];
+        var qa=q.t==="ayah"?q.a+1:blocksOf(q.n)[q.i+1].s;signal(q.n,qa,qa,el.dataset.ok==="1"?"easy":"miss");save();
         if (el.getAttribute("data-ok") === "1") z.score++;
-        else { z.missed++;recordMiss(q); var wa = q.t === "ayah" ? q.a + 1 : blocksOf(q.n)[q.i + 1].s; addWeak(q.n, wa, wa, "quiz");save(); }
+        else { z.missed++;recordMiss(q); var wa = q.t === "ayah" ? q.a + 1 : blocksOf(q.n)[q.i + 1].s; save(); }
         z.i++; z.shown = false; if (z.i >= z.qs.length) { markDay(); save(); }
         break;
       case "quiz-opt":
         var zz = view.quiz, qo = zz.qs[zz.i], v = +el.getAttribute("data-v");
-        zz.pick = v; if (v === qo.n + 1) zz.score++; else {zz.missed++;recordMiss(qo);addWeak(qo.n+1,1,1,"quiz");save();}
+        signal(qo.n+1,1,1,v===qo.n+1?"easy":"miss");save();
+        zz.pick = v; if (v === qo.n + 1) zz.score++; else {zz.missed++;recordMiss(qo);save();}
         break;
       case "quiz-next": view.quiz.i++; view.quiz.pick = null; if (view.quiz.i >= view.quiz.qs.length) { markDay(); save(); } break;
-      case "lesson-new":
-        var ln = state.current || (state.weak[0] && state.weak[0].n) || 114, lhj = lastHw(), its = [];
-        if (lhj && lhj.d < today() && typeof lhj.hw !== "string") lhj.hw.learn.concat(lhj.hw.rev).forEach(function (x) {
-          var ex = its.filter(function (y) { return y.n === x.n; })[0];
-          if (ex) { ex.s = Math.min(ex.s, x.s); ex.e = Math.max(ex.e, x.e); } else its.push({ n: x.n, s: x.s, e: x.e, w: "" });
-        });
-        if (!its.length) its = [lsItem(ln)];
-        var nl0 = suggestNext();
-        view.lesson = { items: its, g: 5, note: "", hw: { learn: state.current ? [lsLearn(state.current)] : nl0 ? [lsLearn(nl0)] : [], rev: [], text: "" } }; view.sheet = "lesson"; break;
-      case "ls-grade": view.lesson.g = +el.getAttribute("data-v"); break;
-      case "ls-add":
-        var lg = el.getAttribute("data-g"), lit = lsList(lg), pool;
-        if (lg === "learn") pool = [state.current, suggestNext()];
-        else if (lg === "rev") pool = view.lesson.items.map(function (x) { return x.n; }).concat(state.reviews.map(function (r) { return r.n; }), state.keep, SURAS.filter(function (x) { return hifz(x.n); }).map(function (x) { return x.n; }).reverse());
-        else pool = state.reviews.map(function (r) { return r.n; }).concat(state.current ? [state.current] : []);
-        var cand = pool.filter(function (m) { return m && !lit.some(function (x) { return x.n === m; }) && (lg !== "rev" || (doneCount(m) > 0 && !view.lesson.hw.learn.some(function (x) { return x.n === m; }))); });
-        var base = lit.length ? lit[lit.length - 1].n : state.current || 114, nn = cand[0] || (base > 1 ? base - 1 : 2);
-        lit.push(lg === "learn" ? lsLearn(nn) : lsItem(nn)); break;
-      case "ls-del": lsList(el.getAttribute("data-g")).splice(+el.getAttribute("data-k"), 1); break;
-      case "lesson-save":
-        var clampIt = function (x) { var cL = count(x.n), a1 = Math.max(1, Math.min(cL, x.s | 0)); return { n: x.n, s: a1, e: Math.max(a1, Math.min(cL, x.e | 0)) }; };
-        var L = view.lesson, items = L.items.map(function (x) { var y = clampIt(x); y.w = x.w; return y; });
-        state.journal.unshift({ id: String(Date.now()), d: today(), items: items.map(function (x) { return { n: x.n, s: x.s, e: x.e }; }), g: L.g, note: L.note.trim(), hw: { learn: L.hw.learn.map(clampIt), rev: L.hw.rev.map(clampIt), text: L.hw.text.trim() } });
-        items.forEach(function (x) { parseRanges(x.w, count(x.n)).forEach(function (p) { addWeak(x.n, p[0], p[1], "ustaz", L.note.trim()); }); });
-        markDay(); view.sheet = "journal"; toast("Урок записан"); afterChange(); return;
-      case "lesson-del": var lid = el.getAttribute("data-id"); state.journal = state.journal.filter(function (j) { return j.id !== lid; }); save(); break;
+
       case "mile-set": state.miles[el.getAttribute("data-id")] = today(); save(); break;
       case "set": setSetting(el.getAttribute("data-k"), el.getAttribute("data-v"), el.getAttribute("data-multi") === "1"); break;
       case "save-iv":
@@ -2508,8 +2714,8 @@
       case "anchor": state.anchor = today(); state.mshift = 0; save(); break;
       case "ask": view.confirm = el.getAttribute("data-what"); break;
       case "cancel": view.confirm = null; break;
-      case "reset-sura": if(!guard(n,1,count(n),false,true))return; removed(n,1,count(n)); delete state.suras[n];if(state.pin===n)state.pin=null; state.reviews = state.reviews.filter(function (r) { return r.n !== n; }); if (state.current === n) state.current = null; view.confirm = null; save(); toast("Прогресс суры сброшен"); break;
-      case "reset-all": if(!confirm("Сбросить профиль и все отметки ("+ayahsW(stats().ayahs)+")?"))return;snapshot();stopAudio(true); state = blank(); view.tab = "today"; view.sura = null; view.confirm = null; view.ob = newOb(); applyTheme(); save(); break;
+      case "reset-sura": if(!guard(n,1,count(n),false,true))return; setDone(n,1,count(n),false); delete state.suras[n];if(state.pin===n)state.pin=null; state.reviews = state.reviews.filter(function (r) { return r.n !== n; }); if (state.current === n) state.current = null; view.confirm = null; save(); toast("Прогресс суры сброшен"); break;
+      case "reset-all": if(stats().ayahs>=40&&!confirm("Сбросить профиль и все отметки ("+ayahsW(stats().ayahs)+")?"))return;snapshot();stopAudio(true); state = blank(); view.tab = "today"; view.sura = null; view.confirm = null; view.ob = newOb(); applyTheme(); save(); break;
       case "rerun": view.ob = newOb(); break;
       case "copy": copyText(document.getElementById("bk").value, document.getElementById("bk")); return;
       case "import":
@@ -2543,16 +2749,16 @@
         var o = view.ob;
         var added=0;
         obPicked().forEach(function(m){obRanges(m).forEach(function(r){added+=r[1]-r[0]+1-doneCount(m,r[0],r[1]);});});
-        if(added>1&&!confirm("Добавить в выученное "+ayahsW(added)+"?"))return;
+        if(added>=40&&!confirm("Добавить в выученное "+ayahsW(added)+"?"))return;
         if(state.setup||added)snapshot();
         obPicked().forEach(function (m) {
           var p = o.picks[m], sm = S(m);
           if (p === true) { setDone(m, 1, count(m), true); sm.tr = sm.tr || o.tf; sm.tf = sm.tf || o.tf; sm.range = [1, count(m)]; }
           else { p.forEach(function (rr) { setDone(m, rr[0], rr[1], true); }); sm.range = null; sm.blocks = null; }
         });
-        state.current = suggestNext(); state.pin = null; state.setup = true; state.anchor = today(); state.started = state.started||today(); state.mshift = 0; state.mz = null; view.ob = null; view.tab = "today";
+        state.current = suggestNext(); state.pin = null; state.setup = true;state.release14=true; state.anchor = today(); state.started = state.started||today(); state.mshift = 0; state.mz = null; view.ob = null; view.tab = "today";
         if (state.current) { range(state.current); blocksOf(state.current); }
-        checkMiles(true); save(); toast("План готов");
+        checkMiles(true); save(); toast("Настройка завершена");
         break;
       default: return;
     }
@@ -2618,16 +2824,7 @@
     var el = e.target, k = el.getAttribute("data-k");
     if (el.id === "q") { view.q = el.value; keepFocus("q", render); return; }
     if (el.id === "obq") { view.ob.q = el.value; keepFocus("obq", renderOverlay); return; }
-    if (el.id === "ls-note") { view.lesson.note = el.value; return; }
-    if (el.id === "ls-hw") { view.lesson.hw.text = el.value; return; }
-    if (el.classList.contains("ls-r") || el.classList.contains("ls-w")) {
-      var lk = lsList(el.getAttribute("data-g"))[+el.getAttribute("data-k")];
-      if (lk) {
-        if (el.classList.contains("ls-w")) lk.w = el.value;
-        else { var pr = parseRanges(el.value, count(lk.n)); if (pr.length) { lk.s = pr[0][0]; lk.e = pr[pr.length - 1][1]; } }
-      }
-      return;
-    }
+
     if (el.id === "sp-a" || el.id === "sp-b" || el.id === "sp-k") { if (view.split) view.split[el.id.slice(3)] = +el.value; return; }
     if (el.classList.contains("note")) { S(+el.getAttribute("data-n")).note = el.value; save(); return; }
     if (el.classList.contains("bname")) { var n = +el.getAttribute("data-n"); blocksOf(n)[+el.getAttribute("data-i")].name = el.value; S(n).bsrc = "custom"; save(); return; }
@@ -2647,11 +2844,11 @@
     if (el.id === "st-listen") { state.set.listen = el.checked; save(); return; }
     if (el.id === "st-contrast") { state.set.contrast = el.checked; applyTheme(); save(); return; }
     if (el.classList.contains("tr-sel")) { trSet()[el.getAttribute("data-k")] = +el.value; pickRand(); save(); renderOverlay(); return; }
-    if (el.classList.contains("ls-n")) { var lg2 = el.getAttribute("data-g"), la = lsList(lg2), lk2 = +el.getAttribute("data-k"), w0 = la[lk2].w; la[lk2] = lg2 === "learn" ? lsLearn(+el.value) : lsItem(+el.value); la[lk2].w = w0; renderOverlay(); return; }
+
     if (el.classList.contains("mdate")) { var id = el.getAttribute("data-id"); if (el.value) state.miles[id] = el.value; else delete state.miles[id]; save(); setTimeout(renderOverlay, 0); }
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && (view.tafsir || view.pick || view.reader || view.sheet || view.celebrate)) { closeTop(); render(); }
+    if (e.key === "Escape" && (view.lab || view.tafsir || view.pick || view.reader || view.sheet || view.celebrate)) { closeTop(); render(); }
   });
 
   registerSW();
